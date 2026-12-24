@@ -2251,6 +2251,83 @@
     </div>
   </div>
 
+    <!-- ==================== LUMINA PLAYER v1 (CUSTOM IN-APP PLAYER) ==================== -->
+  <div id="luminaPlayerV1Modal" aria-label="Lumina Player v1">
+    <!-- Header Bar -->
+    <div id="lpTopHeader" class="px-4 py-3 bg-slate-950/95 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="px-2.5 py-1 rounded-full bg-gradient-to-r from-emerald-500/25 to-sky-500/25 border border-emerald-400/40 text-[10px] font-black tracking-wider text-emerald-300 shrink-0">LUMINA PLAYER v1</span>
+        <div class="min-w-0">
+          <div id="lpTitleTxt" class="text-xs sm:text-sm font-extrabold text-white truncate">Loading recording...</div>
+          <div id="lpSubTxt" class="text-[10px] text-slate-400 truncate">In-app HD Player • Speed &amp; Quality controls</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="lpSyncBadge" class="hidden px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-[10px] font-black text-sky-300">● SYNC</span>
+        <button id="lpCloseBtn" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-500/30 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+    </div>
+
+    <!-- Video Stage -->
+    <div id="lpStageWrap" class="mx-auto flex items-center justify-center">
+      <div id="lpYtTarget" class="w-full h-full"></div>
+
+      <!-- Bottom Custom Controls Bar -->
+      <div id="lpControlsOverlay" class="absolute inset-x-0 bottom-0 p-3 space-y-2 z-20">
+        <div class="flex items-center gap-2.5">
+          <span id="lpTimeCur" class="text-[11px] font-mono text-white w-11 text-right">0:00</span>
+          <input id="lpSeekBar" type="range" min="0" max="100" value="0" class="flex-1 cursor-pointer" />
+          <span id="lpTimeDur" class="text-[11px] font-mono text-slate-300 w-11">0:00</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-1.5">
+            <button id="lpPlayPauseBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black cursor-pointer">▶ Play</button>
+            <button id="lpBack10Btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">-10s</button>
+            <button id="lpFwd10Btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">+10s</button>
+            <button id="lpMuteBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">🔊</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="lpCcBtn" type="button" title="Subtitles / CC" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">CC</button>
+            <select id="lpSpeedSel" title="Playback Speed" class="px-2 py-1.5 rounded-xl bg-slate-900/95 border border-white/20 text-white font-bold text-[11px] cursor-pointer">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+              <option value="3">3x (max 2x YT)</option>
+              <option value="4">4x (max 2x YT)</option>
+            </select>
+            <select id="lpQualitySel" title="Video Quality" class="px-2 py-1.5 rounded-xl bg-slate-900/95 border border-white/20 text-white font-bold text-[11px] cursor-pointer">
+              <option value="default" selected>Auto</option>
+              <option value="hd1080">1080p</option>
+              <option value="hd720">720p</option>
+              <option value="large">480p</option>
+              <option value="medium">360p</option>
+              <option value="small">240p</option>
+              <option value="tiny">144p</option>
+            </select>
+            <button id="lpFullscreenBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black cursor-pointer">⛶ Full</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Watch Together Live Chat Drawer (Shown only in Sync Room mode) -->
+    <div id="lpWatchChatSection" class="hidden flex-1 min-h-0 flex flex-col bg-slate-950/95 border-t border-white/10 p-3 gap-2">
+      <div class="flex items-center justify-between text-[11px] font-extrabold text-sky-300">
+        <span id="lpRoomMetaTxt">💬 Watch Together Live Chat</span>
+        <button id="lpCopyRoomCodeBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 text-white font-bold cursor-pointer">📋 Copy Code</button>
+      </div>
+      <div id="lpChatList" class="flex-1 overflow-y-auto low-end-scroll space-y-1.5 text-xs"></div>
+      <div class="flex gap-2 shrink-0">
+        <input id="lpChatInput" type="text" placeholder="Type message to room..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white" />
+        <button id="lpChatSendBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-black cursor-pointer">Send</button>
+      </div>
+    </div>
+  </div>
+
+
   <!-- ==================== LUMINA v17 NEXT-GEN MODALS ==================== -->
 
   <!-- 1. Floating 24h Note Composer / Viewer Modal -->
@@ -15870,81 +15947,6 @@
     }
   </script>
 
-  <!-- ==================== LUMINA PLAYER v1 (CUSTOM IN-APP PLAYER) ==================== -->
-  <div id="luminaPlayerV1Modal" aria-label="Lumina Player v1">
-    <!-- Header Bar -->
-    <div id="lpTopHeader" class="px-4 py-3 bg-slate-950/95 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span class="px-2.5 py-1 rounded-full bg-gradient-to-r from-emerald-500/25 to-sky-500/25 border border-emerald-400/40 text-[10px] font-black tracking-wider text-emerald-300 shrink-0">LUMINA PLAYER v1</span>
-        <div class="min-w-0">
-          <div id="lpTitleTxt" class="text-xs sm:text-sm font-extrabold text-white truncate">Loading recording...</div>
-          <div id="lpSubTxt" class="text-[10px] text-slate-400 truncate">In-app HD Player • Speed &amp; Quality controls</div>
-        </div>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <span id="lpSyncBadge" class="hidden px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-[10px] font-black text-sky-300">● SYNC</span>
-        <button id="lpCloseBtn" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-500/30 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
-      </div>
-    </div>
-
-    <!-- Video Stage -->
-    <div id="lpStageWrap" class="mx-auto flex items-center justify-center">
-      <div id="lpYtTarget" class="w-full h-full"></div>
-
-      <!-- Bottom Custom Controls Bar -->
-      <div id="lpControlsOverlay" class="absolute inset-x-0 bottom-0 p-3 space-y-2 z-20">
-        <div class="flex items-center gap-2.5">
-          <span id="lpTimeCur" class="text-[11px] font-mono text-white w-11 text-right">0:00</span>
-          <input id="lpSeekBar" type="range" min="0" max="100" value="0" class="flex-1 cursor-pointer" />
-          <span id="lpTimeDur" class="text-[11px] font-mono text-slate-300 w-11">0:00</span>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-1.5">
-            <button id="lpPlayPauseBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black cursor-pointer">▶ Play</button>
-            <button id="lpBack10Btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">-10s</button>
-            <button id="lpFwd10Btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">+10s</button>
-            <button id="lpMuteBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">🔊</button>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button id="lpCcBtn" type="button" title="Subtitles / CC" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">CC</button>
-            <select id="lpSpeedSel" title="Playback Speed" class="px-2 py-1.5 rounded-xl bg-slate-900/95 border border-white/20 text-white font-bold text-[11px] cursor-pointer">
-              <option value="0.5">0.5x</option>
-              <option value="0.75">0.75x</option>
-              <option value="1" selected>1x</option>
-              <option value="1.25">1.25x</option>
-              <option value="1.5">1.5x</option>
-              <option value="2">2x</option>
-              <option value="3">3x (max 2x YT)</option>
-              <option value="4">4x (max 2x YT)</option>
-            </select>
-            <select id="lpQualitySel" title="Video Quality" class="px-2 py-1.5 rounded-xl bg-slate-900/95 border border-white/20 text-white font-bold text-[11px] cursor-pointer">
-              <option value="default" selected>Auto</option>
-              <option value="hd1080">1080p</option>
-              <option value="hd720">720p</option>
-              <option value="large">480p</option>
-              <option value="medium">360p</option>
-              <option value="small">240p</option>
-              <option value="tiny">144p</option>
-            </select>
-            <button id="lpFullscreenBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black cursor-pointer">⛶ Full</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Watch Together Live Chat Drawer (Shown only in Sync Room mode) -->
-    <div id="lpWatchChatSection" class="hidden flex-1 min-h-0 flex flex-col bg-slate-950/95 border-t border-white/10 p-3 gap-2">
-      <div class="flex items-center justify-between text-[11px] font-extrabold text-sky-300">
-        <span id="lpRoomMetaTxt">💬 Watch Together Live Chat</span>
-        <button id="lpCopyRoomCodeBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 text-white font-bold cursor-pointer">📋 Copy Code</button>
-      </div>
-      <div id="lpChatList" class="flex-1 overflow-y-auto low-end-scroll space-y-1.5 text-xs"></div>
-      <div class="flex gap-2 shrink-0">
-        <input id="lpChatInput" type="text" placeholder="Type message to room..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white" />
-        <button id="lpChatSendBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-black cursor-pointer">Send</button>
-      </div>
-    </div>
-  </div>
 
 </body>
 </html>
