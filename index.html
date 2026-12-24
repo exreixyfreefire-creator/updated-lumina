@@ -777,6 +777,71 @@
       contain: content;
     }
 
+  
+    /* === LUMINA PLAYER v1 === */
+    #luminaPlayerV1Modal {
+      position: fixed;
+      inset: 0;
+      z-index: 99990;
+      background: rgba(2, 6, 23, 0.96);
+      display: none;
+      flex-direction: column;
+      color: #f8fafc;
+    }
+    #luminaPlayerV1Modal.lp-open {
+      display: flex;
+    }
+    #luminaPlayerV1Modal.lp-true-fs {
+      background: #000000 !important;
+      z-index: 999999 !important;
+    }
+    #luminaPlayerV1Modal.lp-true-fs #lpTopHeader,
+    #luminaPlayerV1Modal.lp-true-fs #lpWatchChatSection {
+      display: none !important;
+    }
+    #luminaPlayerV1Modal.lp-true-fs #lpStageWrap {
+      flex: 1 1 auto !important;
+      max-height: none !important;
+      height: 100dvh !important;
+      width: 100vw !important;
+      border-radius: 0 !important;
+      border: none !important;
+    }
+    #lpStageWrap {
+      position: relative;
+      width: 100%;
+      background: #000;
+      aspect-ratio: 16 / 9;
+      max-height: 68vh;
+      overflow: hidden;
+    }
+    #lpYtTarget, #lpYtTarget iframe {
+      width: 100% !important;
+      height: 100% !important;
+      border: 0 !important;
+    }
+    #lpControlsOverlay {
+      background: linear-gradient(transparent, rgba(0,0,0,0.92));
+    }
+    #lpSeekBar {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,0.22);
+      outline: none;
+    }
+    #lpSeekBar::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52,211,153,0.75);
+      cursor: pointer;
+    }
+
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -7969,7 +8034,7 @@
             Object.keys(msgs).forEach((mid) => {
               const m = msgs[mid];
               if (m && m.senderUid && m.senderUid !== stu.uid && !(m.deliveredTo && m.deliveredTo[stu.uid])) {
-                fbDb.ref(`dmMessages/${roomId}/${mid}/deliveredTo/${stu.uid}`).set(true).catch(() => {});
+                fbDb.ref(`dmMessages/${roomId}/${mid}/deliveredTo/${stu.uid}`).set(Date.now()).catch(() => {});
               }
             });
           });
@@ -10706,7 +10771,7 @@
         const val = s.val() || {};
         Object.keys(val).forEach((mid) => {
           if (val[mid] && val[mid].senderUid !== currentStudent.uid) {
-            fbDb.ref(`dmMessages/${peekTarget.chatId}/${mid}/readBy/${currentStudent.uid}`).set(true).catch(() => {});
+            fbDb.ref(`dmMessages/${peekTarget.chatId}/${mid}/readBy/${currentStudent.uid}`).set(Date.now()).catch(() => {});
           }
         });
       });
@@ -11233,10 +11298,10 @@
     }
 
     function formatMsgInfoTime(val) {
-      if (!val) return "—";
-      if (val === true) return "Yes";
+      if (!val) return "Not yet";
+      if (val === true) return "Earlier (time unavailable)";
       const ts = Number(val);
-      if (!ts || !isFinite(ts)) return "Yes";
+      if (!ts || !isFinite(ts) || ts < 1000000000) return "Earlier (time unavailable)";
       const d = new Date(ts);
       const now = new Date();
       const tStr = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -15322,6 +15387,481 @@
       }, 900);
     })();
 
+    
+    // =========================================================================
+    // LUMINA v20: LUMINA PLAYER v1 + FIXED WATCH TOGETHER + GLOBAL HOOK
+    // =========================================================================
+    (function initLuminaPlayerV1Engine() {
+      let ytReadyP = null;
+      function ensureYtApi() {
+        if (window.YT && window.YT.Player) return Promise.resolve();
+        if (ytReadyP) return ytReadyP;
+        ytReadyP = new Promise((resolve) => {
+          const prev = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => { if (prev) prev(); resolve(); };
+          const sc = document.createElement("script");
+          sc.src = "https://www.youtube.com/iframe_api";
+          document.head.appendChild(sc);
+        });
+        return ytReadyP;
+      }
+
+      function parseYtId(url) {
+        const s = String(url || "").trim();
+        if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+        const m = s.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/);
+        return m ? m[1] : "";
+      }
+
+      function fmtTime(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+        return `${m}:${String(r).padStart(2, "0")}`;
+      }
+
+      let lpPlayer = null;
+      let lpTicker = null;
+      let lpRoomCode = null;
+      let lpRoomRef = null;
+      let lpIgnoreSync = false;
+      let lpCcOn = false;
+      let lpIsScrubbing = false;
+      let lpLastYtId = "";
+
+      function destroyLpPlayer() {
+        if (lpTicker) { clearInterval(lpTicker); lpTicker = null; }
+        if (lpRoomRef) { try { lpRoomRef.off(); } catch (_) {} lpRoomRef = null; }
+        lpRoomCode = null;
+        if (lpPlayer) { try { lpPlayer.destroy(); } catch (_) {} lpPlayer = null; }
+        const targetWrap = document.getElementById("lpStageWrap");
+        if (targetWrap) {
+          const old = document.getElementById("lpYtTarget");
+          if (old) old.remove();
+          const fresh = document.createElement("div");
+          fresh.id = "lpYtTarget";
+          fresh.className = "w-full h-full";
+          targetWrap.insertBefore(fresh, document.getElementById("lpControlsOverlay"));
+        }
+      }
+
+      function closeLuminaPlayer() {
+        destroyLpPlayer();
+        const modal = document.getElementById("luminaPlayerV1Modal");
+        if (modal) {
+          modal.classList.remove("lp-open", "lp-true-fs");
+        }
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        document.body.style.overflow = "";
+      }
+
+      window.openLuminaPlayerV1 = async function ({ ytId, title, subtitle, roomCode, startAt }) {
+        const cleanId = parseYtId(ytId);
+        if (!cleanId) {
+          showToast("Invalid video link.", "error");
+          return;
+        }
+        destroyLpPlayer();
+        lpLastYtId = cleanId;
+        lpRoomCode = roomCode || null;
+
+        const modal = document.getElementById("luminaPlayerV1Modal");
+        document.getElementById("lpTitleTxt").textContent = title || "A/L Recording";
+        document.getElementById("lpSubTxt").textContent = subtitle || "Lumina Player v1 • In-App HD Stream";
+        document.getElementById("lpSyncBadge").classList.toggle("hidden", !lpRoomCode);
+        document.getElementById("lpWatchChatSection").classList.toggle("hidden", !lpRoomCode);
+        document.getElementById("lpSpeedSel").value = "1";
+        document.getElementById("lpQualitySel").value = "default";
+        document.getElementById("lpFullscreenBtn").textContent = "⛶ Full";
+        modal.classList.add("lp-open");
+        document.body.style.overflow = "hidden";
+
+        await ensureYtApi();
+        lpPlayer = new YT.Player("lpYtTarget", {
+          videoId: cleanId,
+          playerVars: {
+            playsinline: 1,
+            rel: 0,
+            modestbranding: 1,
+            controls: 0,
+            iv_load_policy: 3,
+            cc_load_policy: 0,
+            start: Math.max(0, Math.floor(Number(startAt || 0)))
+          },
+          events: {
+            onReady: (ev) => {
+              ev.target.playVideo();
+              startLpTicker();
+            },
+            onStateChange: (ev) => {
+              const btn = document.getElementById("lpPlayPauseBtn");
+              if (ev.data === YT.PlayerState.PLAYING) {
+                btn.textContent = "⏸ Pause";
+                if (lpRoomCode && !lpIgnoreSync && fbDb) {
+                  fbDb.ref("watchRooms/" + lpRoomCode).update({ state: "playing", timestamp: Math.floor(ev.target.getCurrentTime() || 0), updatedAt: Date.now() }).catch(() => {});
+                }
+              } else if (ev.data === YT.PlayerState.PAUSED) {
+                btn.textContent = "▶ Play";
+                if (lpRoomCode && !lpIgnoreSync && fbDb) {
+                  fbDb.ref("watchRooms/" + lpRoomCode).update({ state: "paused", timestamp: Math.floor(ev.target.getCurrentTime() || 0), updatedAt: Date.now() }).catch(() => {});
+                }
+              }
+            }
+          }
+        });
+
+        // If Watch Together Sync Room, subscribe to live playback & chat!
+        if (lpRoomCode && fbDb) {
+          document.getElementById("lpRoomMetaTxt").textContent = `💬 Room ${lpRoomCode} • Live Sync Chat`;
+          lpRoomRef = fbDb.ref("watchRooms/" + lpRoomCode);
+          lpRoomRef.on("value", (snap) => {
+            const d = snap.val();
+            if (!d) return;
+            const vCount = Object.keys(d.viewers || {}).length;
+            document.getElementById("lpRoomMetaTxt").textContent = `💬 Room ${lpRoomCode} • ${vCount} watching`;
+            if (lpPlayer && typeof lpPlayer.getCurrentTime === "function") {
+              lpIgnoreSync = true;
+              const targetT = Number(d.timestamp || 0);
+              if (Math.abs((lpPlayer.getCurrentTime() || 0) - targetT) > 3) {
+                lpPlayer.seekTo(targetT, true);
+              }
+              const curState = lpPlayer.getPlayerState();
+              if (d.state === "playing" && curState !== YT.PlayerState.PLAYING) lpPlayer.playVideo();
+              else if (d.state === "paused" && curState === YT.PlayerState.PLAYING) lpPlayer.pauseVideo();
+              setTimeout(() => { lpIgnoreSync = false; }, 500);
+            }
+            const cl = document.getElementById("lpChatList");
+            if (cl) {
+              const msgs = Object.values(d.chat || {}).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-35);
+              cl.innerHTML = msgs.length === 0
+                ? `<div class="text-slate-500">Say hi to your study group!</div>`
+                : msgs.map((m) => `<div><b class="text-sky-300">${escapeHtml(m.name || "Student")}:</b> <span class="text-slate-100">${escapeHtml(m.text || "")}</span></div>`).join("");
+              cl.scrollTop = cl.scrollHeight;
+            }
+          });
+        }
+      };
+
+      function startLpTicker() {
+        if (lpTicker) clearInterval(lpTicker);
+        lpTicker = setInterval(() => {
+          if (!lpPlayer || typeof lpPlayer.getCurrentTime !== "function" || lpIsScrubbing) return;
+          const cur = lpPlayer.getCurrentTime() || 0;
+          const dur = lpPlayer.getDuration() || 0;
+          document.getElementById("lpTimeCur").textContent = fmtTime(cur);
+          document.getElementById("lpTimeDur").textContent = fmtTime(dur);
+          const bar = document.getElementById("lpSeekBar");
+          if (bar && dur > 0) bar.value = String(Math.round((cur / dur) * 1000));
+        }, 500);
+      }
+
+      // Wire Player Controls
+      document.getElementById("lpCloseBtn").addEventListener("click", closeLuminaPlayer);
+      document.getElementById("lpPlayPauseBtn").addEventListener("click", () => {
+        if (!lpPlayer || typeof lpPlayer.getPlayerState !== "function") return;
+        const playing = lpPlayer.getPlayerState() === YT.PlayerState.PLAYING;
+        if (playing) lpPlayer.pauseVideo(); else lpPlayer.playVideo();
+      });
+      document.getElementById("lpBack10Btn").addEventListener("click", () => {
+        if (!lpPlayer) return;
+        const t = Math.max(0, (lpPlayer.getCurrentTime() || 0) - 10);
+        lpPlayer.seekTo(t, true);
+        if (lpRoomCode && fbDb) fbDb.ref("watchRooms/" + lpRoomCode).update({ timestamp: Math.floor(t), updatedAt: Date.now() }).catch(() => {});
+      });
+      document.getElementById("lpFwd10Btn").addEventListener("click", () => {
+        if (!lpPlayer) return;
+        const t = (lpPlayer.getCurrentTime() || 0) + 10;
+        lpPlayer.seekTo(t, true);
+        if (lpRoomCode && fbDb) fbDb.ref("watchRooms/" + lpRoomCode).update({ timestamp: Math.floor(t), updatedAt: Date.now() }).catch(() => {});
+      });
+      document.getElementById("lpMuteBtn").addEventListener("click", () => {
+        if (!lpPlayer) return;
+        const muted = lpPlayer.isMuted();
+        if (muted) { lpPlayer.unMute(); document.getElementById("lpMuteBtn").textContent = "🔊"; }
+        else { lpPlayer.mute(); document.getElementById("lpMuteBtn").textContent = "🔇"; }
+      });
+      document.getElementById("lpCcBtn").addEventListener("click", () => {
+        if (!lpPlayer) return;
+        lpCcOn = !lpCcOn;
+        try {
+          if (lpCcOn) lpPlayer.loadModule("captions");
+          else lpPlayer.unloadModule("captions");
+          showToast(lpCcOn ? "Subtitles / CC turned ON" : "Subtitles / CC turned OFF", "info");
+        } catch (_) {
+          showToast("Subtitles not available for this video.", "info");
+        }
+      });
+      document.getElementById("lpSpeedSel").addEventListener("change", (e) => {
+        if (!lpPlayer) return;
+        const req = Number(e.target.value || 1);
+        const applied = req > 2 ? 2 : req;
+        try { lpPlayer.setPlaybackRate(applied); } catch (_) {}
+        if (req > 2) showToast("YouTube embed caps max speed at 2x — set to 2x!", "info");
+        else showToast(`Speed: ${applied}x`, "info");
+      });
+      document.getElementById("lpQualitySel").addEventListener("change", (e) => {
+        if (!lpPlayer) return;
+        const q = e.target.value || "default";
+        try {
+          if (typeof lpPlayer.setPlaybackQuality === "function") lpPlayer.setPlaybackQuality(q);
+          if (typeof lpPlayer.setPlaybackQualityRange === "function") lpPlayer.setPlaybackQualityRange(q, q);
+          showToast(`Quality requested: ${q === "default" ? "Auto" : e.target.selectedOptions[0].text}`, "info");
+        } catch (_) {}
+      });
+      const seekBar = document.getElementById("lpSeekBar");
+      seekBar.addEventListener("input", () => { lpIsScrubbing = true; });
+      seekBar.addEventListener("change", () => {
+        lpIsScrubbing = false;
+        if (!lpPlayer) return;
+        const dur = lpPlayer.getDuration() || 0;
+        const t = (Number(seekBar.value || 0) / 1000) * dur;
+        lpPlayer.seekTo(t, true);
+        if (lpRoomCode && fbDb) fbDb.ref("watchRooms/" + lpRoomCode).update({ timestamp: Math.floor(t), updatedAt: Date.now() }).catch(() => {});
+      });
+      document.getElementById("lpFullscreenBtn").addEventListener("click", () => {
+        const modal = document.getElementById("luminaPlayerV1Modal");
+        const btn = document.getElementById("lpFullscreenBtn");
+        const entering = !modal.classList.contains("lp-true-fs");
+        modal.classList.toggle("lp-true-fs", entering);
+        btn.textContent = entering ? "✕ Exit" : "⛶ Full";
+        if (entering && modal.requestFullscreen) modal.requestFullscreen().catch(() => {});
+        else if (!entering && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      });
+      document.getElementById("lpCopyRoomCodeBtn").addEventListener("click", () => {
+        if (lpRoomCode) { navigator.clipboard?.writeText(lpRoomCode).catch(() => {}); showToast(`Room code ${lpRoomCode} copied!`, "success"); }
+      });
+      const sendLpChat = async () => {
+        const inp = document.getElementById("lpChatInput");
+        const txt = inp.value.trim();
+        if (!txt || !lpRoomCode || !fbDb) return;
+        inp.value = "";
+        await fbDb.ref(`watchRooms/${lpRoomCode}/chat`).push({ name: (currentStudent && currentStudent.name) || "Student", text: txt, ts: Date.now() }).catch(() => {});
+      };
+      document.getElementById("lpChatSendBtn").addEventListener("click", sendLpChat);
+      document.getElementById("lpChatInput").addEventListener("keydown", (e) => { if (e.key === "Enter") sendLpChat(); });
+
+      // ---- GLOBAL INTERCEPTOR: OPEN ALL PORTAL YOUTUBE RECORDINGS IN LUMINA PLAYER v1 ----
+      document.addEventListener("click", (e) => {
+        // Do not intercept clicks inside Admin Panel forms or external social buttons
+        const a = e.target.closest("a[href]");
+        if (!a) return;
+        if (a.closest("#adminDashboard") || a.closest("#lpTopHeader") || a.closest("#luminaPlayerV1Modal")) return;
+        const href = a.getAttribute("href") || "";
+        const ytId = parseYtId(href);
+        if (ytId && /youtube\.com|youtu\.be/i.test(href)) {
+          e.preventDefault();
+          e.stopPropagation();
+          const title = a.getAttribute("data-title") || a.textContent.trim().replace(/\s+/g, " ").slice(0, 80) || "A/L Recording";
+          window.openLuminaPlayerV1({ ytId, title, subtitle: "Lumina Player v1 • 2026/2027/2028/2029 Recording" });
+        }
+      }, true);
+
+      // ---- FIXED WATCH TOGETHER PICKER -> LOBBY -> LUMINA PLAYER v1 ----
+      function getAllCmsRecordingsV20() {
+        const list = [];
+        const seen = new Set();
+        try {
+          const batchesMap = {};
+          ((appData && Array.isArray(appData.batches)) ? appData.batches : []).forEach((b) => { if (b && b.id) batchesMap[b.id] = b; });
+          const classesMap = {};
+          ((appData && Array.isArray(appData.classes)) ? appData.classes : []).forEach((c) => { if (c && c.id) classesMap[c.id] = c; });
+          const lessonsObj = (appData && appData.lessons && typeof appData.lessons === "object") ? appData.lessons : {};
+          Object.entries(lessonsObj).forEach(([key, arr]) => {
+            if (!Array.isArray(arr)) return;
+            const sep = key.indexOf("__");
+            const cid = sep > -1 ? key.slice(0, sep) : key;
+            const uid = sep > -1 ? key.slice(sep + 2) : "";
+            const cls = classesMap[cid] || null;
+            if (cls && cls.hidden) return;
+            const batch = (cls && cls.batchId) ? batchesMap[cls.batchId] : null;
+            if (batch && batch.hidden) return;
+            const cat = [batch?.title, cls?.title || cls?.name || cid.replace(/_/g, " "), uid.replace(/_/g, " ")].filter(Boolean).join(" • ");
+            arr.forEach((l) => {
+              if (!l || l.hidden) return;
+              const ytId = parseYtId(l.youtubeUrl || l.url || l.videoUrl || "");
+              if (!ytId) return;
+              const k = ytId + "__" + (l.title || "");
+              if (seen.has(k)) return;
+              seen.add(k);
+              list.push({ title: l.title || "Recording", cat, ytId, createdAt: Number(l.createdAt || 0) });
+            });
+          });
+          list.sort((a, b) => b.createdAt - a.createdAt);
+        } catch (_) {}
+        return list;
+      }
+
+      let wtV20Selected = null;
+      let wtV20Search = "";
+      let wtV20LobbyRef = null;
+
+      function stopWtLobby() {
+        if (wtV20LobbyRef) { try { wtV20LobbyRef.off(); } catch (_) {} wtV20LobbyRef = null; }
+      }
+
+      window.openLuminaWatchTogether = function () {
+        if (!currentStudent || !currentStudent.uid) {
+          showToast("Please sign in first to use Watch Together!", "info");
+          if (typeof openAuthGate === "function") openAuthGate("signup");
+          return;
+        }
+        if (!fbDb && typeof initFirebaseIfConfigured === "function") initFirebaseIfConfigured();
+        stopWtLobby();
+        document.getElementById("luminaWatchModal").classList.remove("hidden");
+        renderWtPickerV20();
+      };
+
+      const closeWtV20Btn = document.getElementById("closeLuminaWatchBtn");
+      if (closeWtV20Btn) closeWtV20Btn.addEventListener("click", () => {
+        stopWtLobby();
+        document.getElementById("luminaWatchModal").classList.add("hidden");
+      });
+
+      function renderWtPickerV20() {
+        const body = document.getElementById("luminaWatchBody");
+        document.getElementById("watchRoomHeaderSub").textContent = "Pick a recording & create/join a Room Code";
+        const all = getAllCmsRecordingsV20();
+        const q = wtV20Search.trim().toLowerCase();
+        const shown = q ? all.filter((r) => r.title.toLowerCase().includes(q) || r.cat.toLowerCase().includes(q)) : all;
+
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div class="p-3 rounded-2xl bg-slate-950/90 border border-emerald-400/25 flex gap-2">
+              <input id="wtV20JoinIn" type="text" maxlength="12" placeholder="Join friend's Room Code..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs font-mono uppercase text-white" />
+              <button id="wtV20JoinBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black cursor-pointer">Join</button>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold text-sky-300">📚 Select Theory / Revision Recording (${all.length})</div>
+              <input id="wtV20SearchIn" type="text" value="${escapeHtml(wtV20Search)}" placeholder="Search lesson or class..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs text-white" />
+              <div class="max-h-48 overflow-y-auto low-end-scroll space-y-1.5 pr-1">
+                ${shown.slice(0, 80).map((r) => {
+                  const sel = wtV20Selected && wtV20Selected.ytId === r.ytId && wtV20Selected.title === r.title;
+                  return `<button type="button" data-wt20-pick="${escapeHtml(r.ytId)}" data-wt20-title="${escapeHtml(r.title)}" class="w-full text-left p-2.5 rounded-xl border cursor-pointer ${sel ? "bg-sky-500/25 border-sky-400 text-white" : "bg-slate-950/70 border-white/10 text-slate-200 hover:bg-white/5"}">
+                    <div class="text-xs font-extrabold truncate">▶ ${escapeHtml(r.title)}</div>
+                    <div class="text-[10px] text-slate-400 truncate">${escapeHtml(r.cat)}</div>
+                  </button>`;
+                }).join("")}
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-sky-400/30 space-y-2">
+              <div class="text-xs font-bold text-slate-200">${wtV20Selected ? `Selected: <span class="text-sky-300">${escapeHtml(wtV20Selected.title)}</span>` : "Select a recording above first"}</div>
+              <div class="flex gap-2">
+                <input id="wtV20CodeIn" type="text" maxlength="12" placeholder="Custom Room Code (e.g. AA1)" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs font-mono uppercase text-white" />
+                <button id="wtV20NextBtn" type="button" ${wtV20Selected ? "" : "disabled"} class="px-5 py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-black cursor-pointer disabled:opacity-40">Next →</button>
+              </div>
+            </div>
+          </div>`;
+
+        document.getElementById("wtV20SearchIn").addEventListener("input", (e) => {
+          wtV20Search = e.target.value;
+          renderWtPickerV20();
+          const el = document.getElementById("wtV20SearchIn");
+          if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        });
+        body.querySelectorAll("[data-wt20-pick]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            wtV20Selected = { ytId: btn.dataset.wt20Pick, title: btn.dataset.wt20Title };
+            renderWtPickerV20();
+          });
+        });
+
+        async function handleJoinRoom() {
+          const btn = document.getElementById("wtV20JoinBtn");
+          const code = (document.getElementById("wtV20JoinIn").value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+          if (!code) return showToast("Enter a Room Code first!", "info");
+          if (!fbDb && typeof initFirebaseIfConfigured === "function") initFirebaseIfConfigured();
+          if (!fbDb) return showToast("Firebase not connected. Check internet!", "error");
+          btn.disabled = true; btn.textContent = "Joining...";
+          try {
+            const snap = await fbDb.ref("watchRooms/" + code).once("value");
+            if (!snap.exists()) {
+              showToast(`Room "${code}" not found! Check the code.`, "error");
+              btn.disabled = false; btn.textContent = "Join";
+              return;
+            }
+            const d = snap.val();
+            await fbDb.ref(`watchRooms/${code}/viewers/${currentStudent.uid}`).set(currentStudent.name || "Friend");
+            await fbDb.ref("watchRooms/" + code).update({ started: true, updatedAt: Date.now() });
+            document.getElementById("luminaWatchModal").classList.add("hidden");
+            window.openLuminaPlayerV1({ ytId: d.ytId, title: d.title, subtitle: `Synced Room: ${code}`, roomCode: code, startAt: d.timestamp || 0 });
+          } catch (err) {
+            showToast("Join failed: " + (err?.message || "Database error"), "error");
+            btn.disabled = false; btn.textContent = "Join";
+          }
+        }
+
+        async function handleCreateRoom() {
+          if (!wtV20Selected) return showToast("Please pick a recording first!", "info");
+          const btn = document.getElementById("wtV20NextBtn");
+          const raw = (document.getElementById("wtV20CodeIn").value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+          const code = raw || Math.random().toString(36).substring(2, 6).toUpperCase();
+          if (!fbDb && typeof initFirebaseIfConfigured === "function") initFirebaseIfConfigured();
+          if (!fbDb) return showToast("Firebase not connected. Check internet!", "error");
+          btn.disabled = true; btn.textContent = "Creating...";
+          try {
+            await fbDb.ref("watchRooms/" + code).set({
+              ytId: wtV20Selected.ytId,
+              title: wtV20Selected.title,
+              hostUid: currentStudent.uid,
+              started: false,
+              state: "paused",
+              timestamp: 0,
+              viewers: { [currentStudent.uid]: currentStudent.name || "Host" },
+              updatedAt: Date.now()
+            });
+            showWtLobbyV20(code, wtV20Selected);
+          } catch (err) {
+            showToast("Could not create room: " + (err?.message || "Firebase rules error"), "error");
+            btn.disabled = false; btn.textContent = "Next →";
+          }
+        }
+
+        document.getElementById("wtV20JoinBtn").addEventListener("click", handleJoinRoom);
+        document.getElementById("wtV20NextBtn").addEventListener("click", handleCreateRoom);
+        document.getElementById("wtV20JoinIn").addEventListener("keydown", (e) => { if (e.key === "Enter") handleJoinRoom(); });
+        document.getElementById("wtV20CodeIn").addEventListener("keydown", (e) => { if (e.key === "Enter") handleCreateRoom(); });
+      }
+
+      function showWtLobbyV20(code, lesson) {
+        stopWtLobby();
+        wtV20LobbyRef = fbDb.ref("watchRooms/" + code);
+        wtV20LobbyRef.on("value", (snap) => {
+          const d = snap.val();
+          if (!d) return;
+          if (d.started) {
+            stopWtLobby();
+            document.getElementById("luminaWatchModal").classList.add("hidden");
+            window.openLuminaPlayerV1({ ytId: d.ytId, title: d.title, subtitle: `Synced Room: ${code}`, roomCode: code, startAt: d.timestamp || 0 });
+            return;
+          }
+          const body = document.getElementById("luminaWatchBody");
+          document.getElementById("watchRoomHeaderSub").textContent = `Waiting Lobby • Code: ${code}`;
+          body.innerHTML = `
+            <div class="text-center py-8 space-y-4 battle-anim-card">
+              <div class="w-14 h-14 mx-auto rounded-full bg-sky-500/20 border-2 border-sky-400 flex items-center justify-center text-2xl battle-turn-pulse">🎬</div>
+              <div class="text-sm font-black text-white">${escapeHtml(lesson.title)}</div>
+              <div class="text-4xl font-black font-mono tracking-widest text-sky-300">${escapeHtml(code)}</div>
+              <div class="text-xs text-slate-300">Share code <b>${escapeHtml(code)}</b> — player opens automatically when friends join!</div>
+              <div class="flex justify-center gap-2 pt-2">
+                <button id="wt20CopyBtn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-black cursor-pointer">📋 Copy Code</button>
+                <button id="wt20StartBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black cursor-pointer">▶ Start Now</button>
+              </div>
+            </div>`;
+          document.getElementById("wt20CopyBtn").addEventListener("click", () => {
+            navigator.clipboard?.writeText(code).catch(() => {});
+            showToast(`Code "${code}" copied!`, "success");
+          });
+          document.getElementById("wt20StartBtn").addEventListener("click", () => {
+            fbDb.ref("watchRooms/" + code).update({ started: true, state: "playing", updatedAt: Date.now() }).catch(() => {});
+          });
+        });
+      }
+    })();
+
         loadLocalData();
     initTheme();
     render();
@@ -15329,5 +15869,82 @@
       fetchCloudData(true);
     }
   </script>
+
+  <!-- ==================== LUMINA PLAYER v1 (CUSTOM IN-APP PLAYER) ==================== -->
+  <div id="luminaPlayerV1Modal" aria-label="Lumina Player v1">
+    <!-- Header Bar -->
+    <div id="lpTopHeader" class="px-4 py-3 bg-slate-950/95 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="px-2.5 py-1 rounded-full bg-gradient-to-r from-emerald-500/25 to-sky-500/25 border border-emerald-400/40 text-[10px] font-black tracking-wider text-emerald-300 shrink-0">LUMINA PLAYER v1</span>
+        <div class="min-w-0">
+          <div id="lpTitleTxt" class="text-xs sm:text-sm font-extrabold text-white truncate">Loading recording...</div>
+          <div id="lpSubTxt" class="text-[10px] text-slate-400 truncate">In-app HD Player • Speed &amp; Quality controls</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="lpSyncBadge" class="hidden px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-[10px] font-black text-sky-300">● SYNC</span>
+        <button id="lpCloseBtn" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-500/30 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+    </div>
+
+    <!-- Video Stage -->
+    <div id="lpStageWrap" class="mx-auto flex items-center justify-center">
+      <div id="lpYtTarget" class="w-full h-full"></div>
+
+      <!-- Bottom Custom Controls Bar -->
+      <div id="lpControlsOverlay" class="absolute inset-x-0 bottom-0 p-3 space-y-2 z-20">
+        <div class="flex items-center gap-2.5">
+          <span id="lpTimeCur" class="text-[11px] font-mono text-white w-11 text-right">0:00</span>
+          <input id="lpSeekBar" type="range" min="0" max="100" value="0" class="flex-1 cursor-pointer" />
+          <span id="lpTimeDur" class="text-[11px] font-mono text-slate-300 w-11">0:00</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-1.5">
+            <button id="lpPlayPauseBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black cursor-pointer">▶ Play</button>
+            <button id="lpBack10Btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">-10s</button>
+            <button id="lpFwd10Btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">+10s</button>
+            <button id="lpMuteBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">🔊</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="lpCcBtn" type="button" title="Subtitles / CC" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">CC</button>
+            <select id="lpSpeedSel" title="Playback Speed" class="px-2 py-1.5 rounded-xl bg-slate-900/95 border border-white/20 text-white font-bold text-[11px] cursor-pointer">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+              <option value="3">3x (max 2x YT)</option>
+              <option value="4">4x (max 2x YT)</option>
+            </select>
+            <select id="lpQualitySel" title="Video Quality" class="px-2 py-1.5 rounded-xl bg-slate-900/95 border border-white/20 text-white font-bold text-[11px] cursor-pointer">
+              <option value="default" selected>Auto</option>
+              <option value="hd1080">1080p</option>
+              <option value="hd720">720p</option>
+              <option value="large">480p</option>
+              <option value="medium">360p</option>
+              <option value="small">240p</option>
+              <option value="tiny">144p</option>
+            </select>
+            <button id="lpFullscreenBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black cursor-pointer">⛶ Full</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Watch Together Live Chat Drawer (Shown only in Sync Room mode) -->
+    <div id="lpWatchChatSection" class="hidden flex-1 min-h-0 flex flex-col bg-slate-950/95 border-t border-white/10 p-3 gap-2">
+      <div class="flex items-center justify-between text-[11px] font-extrabold text-sky-300">
+        <span id="lpRoomMetaTxt">💬 Watch Together Live Chat</span>
+        <button id="lpCopyRoomCodeBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 text-white font-bold cursor-pointer">📋 Copy Code</button>
+      </div>
+      <div id="lpChatList" class="flex-1 overflow-y-auto low-end-scroll space-y-1.5 text-xs"></div>
+      <div class="flex gap-2 shrink-0">
+        <input id="lpChatInput" type="text" placeholder="Type message to room..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white" />
+        <button id="lpChatSendBtn" type="button" class="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-black cursor-pointer">Send</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
