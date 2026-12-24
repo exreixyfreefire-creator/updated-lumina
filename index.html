@@ -14993,30 +14993,84 @@
 
       function collectVisibleRecordings() {
         const list = [];
+        const seen = new Set();
         try {
-          const batches = (appData && Array.isArray(appData.batches)) ? appData.batches : [];
-          batches.forEach((b) => {
-            if (!b || b.hidden) return;
-            (b.classes || []).forEach((cls) => {
-              if (!cls || cls.hidden) return;
-              (cls.units || []).forEach((u) => {
-                if (!u || u.hidden) return;
-                (u.lessons || []).forEach((l) => {
-                  if (!l || l.hidden) return;
-                  const ytId = getYtIdAny(l.url || l.videoUrl || l.youtubeUrl || l.link || l.videoId || "");
-                  if (ytId) {
-                    list.push({
-                      id: l.id || ytId,
-                      title: l.title || l.name || "Recording",
-                      cat: `${b.title || "A/L"} • ${cls.title || cls.name || "Class"} • ${u.title || u.name || "Unit"}`,
-                      ytId
-                    });
-                  }
-                });
+          const batchesMap = {};
+          ((appData && Array.isArray(appData.batches)) ? appData.batches : []).forEach((b) => {
+            if (b && b.id) batchesMap[b.id] = b;
+          });
+          const classesMap = {};
+          ((appData && Array.isArray(appData.classes)) ? appData.classes : []).forEach((c) => {
+            if (c && c.id) classesMap[c.id] = c;
+          });
+
+          // Build unit title lookup from default + customUnits when available
+          const unitTitleMap = {};
+          if (appData && appData.customUnits && typeof appData.customUnits === "object") {
+            Object.values(appData.customUnits).forEach((arr) => {
+              if (Array.isArray(arr)) arr.forEach((u) => {
+                if (u && u.id) unitTitleMap[u.id] = u.si || u.en || u.num || u.title || u.id;
+              });
+            });
+          }
+
+          // Primary source: appData.lessons dictionary keyed by "<classId>__<unitId>"
+          const lessonsObj = (appData && appData.lessons && typeof appData.lessons === "object") ? appData.lessons : {};
+          Object.entries(lessonsObj).forEach(([key, arr]) => {
+            if (!Array.isArray(arr)) return;
+            const sepIdx = key.indexOf("__");
+            const classId = sepIdx > -1 ? key.slice(0, sepIdx) : key;
+            const unitId = sepIdx > -1 ? key.slice(sepIdx + 2) : "";
+            const cls = classesMap[classId] || null;
+            if (cls && cls.hidden) return;
+            const batch = (cls && cls.batchId) ? batchesMap[cls.batchId] : null;
+            if (batch && batch.hidden) return;
+
+            const catParts = [];
+            if (batch && batch.title) catParts.push(batch.title);
+            if (cls && (cls.title || cls.name)) catParts.push(cls.title || cls.name);
+            else if (classId) catParts.push(classId.replace(/_/g, " "));
+            if (unitId) catParts.push(unitTitleMap[unitId] || unitId.replace(/_/g, " "));
+            const catLabel = catParts.join(" • ") || "A/L Recording";
+
+            arr.forEach((l) => {
+              if (!l || l.hidden) return;
+              const rawUrl = l.youtubeUrl || l.url || l.videoUrl || l.link || l.videoId || "";
+              const ytId = getYtIdAny(rawUrl);
+              if (!ytId) return;
+              const dedup = `${ytId}__${l.title || ""}`;
+              if (seen.has(dedup)) return;
+              seen.add(dedup);
+              list.push({
+                id: l.id || ytId,
+                title: l.title || l.name || "Recording",
+                cat: catLabel,
+                ytId,
+                createdAt: Number(l.createdAt || 0)
               });
             });
           });
-        } catch (_) {}
+
+          // Secondary source: Physics Practicals with YouTube URLs
+          if (appData && Array.isArray(appData.physicsPracticals)) {
+            appData.physicsPracticals.forEach((p) => {
+              if (!p || p.hidden) return;
+              const ytId = getYtIdAny(p.youtubeUrl || p.url || p.videoUrl || "");
+              if (!ytId) return;
+              list.push({
+                id: p.id || ytId,
+                title: p.title || "Physics Practical",
+                cat: "Physics Practicals",
+                ytId,
+                createdAt: Number(p.createdAt || 0)
+              });
+            });
+          }
+
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        } catch (err) {
+          console.warn("collectVisibleRecordings error:", err);
+        }
         return list;
       }
 
