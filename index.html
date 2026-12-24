@@ -799,13 +799,56 @@
     #luminaPlayerV1Modal.lp-true-fs #lpWatchChatSection {
       display: none !important;
     }
-    #luminaPlayerV1Modal.lp-true-fs #lpStageWrap {
+    #lpStageWrap {
+      display: flex !important;
+      flex-direction: column !important;
       flex: 1 1 auto !important;
-      max-height: none !important;
+      min-height: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      overflow: hidden !important;
+      background: #000 !important;
+    }
+    #lpYtAspectBox {
+      position: relative !important;
+      width: 100% !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      background: #000 !important;
+      overflow: hidden !important;
+    }
+    #lpControlsOverlay {
+      position: relative !important;
+      flex: 0 0 auto !important;
+      width: 100% !important;
+      background: #020617 !important;
+      border-top: 1px solid rgba(255,255,255,0.12) !important;
+      z-index: 30 !important;
+    }
+    #lpFsBackBtn {
+      display: none;
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 50;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: rgba(2, 6, 23, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 800;
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+    }
+    #luminaPlayerV1Modal.lp-true-fs #lpFsBackBtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #luminaPlayerV1Modal.lp-true-fs #lpStageWrap {
       height: 100dvh !important;
       width: 100vw !important;
-      border-radius: 0 !important;
-      border: none !important;
     }
     /* iPhone / Portrait Phone Auto-Rotate to Landscape on Fullscreen! */
     @media (orientation: portrait) {
@@ -822,24 +865,6 @@
         width: 100dvh !important;
         height: 100vw !important;
       }
-    }
-    #lpControlsOverlay {
-      position: relative !important;
-      background: #020617 !important;
-      border-top: 1px solid rgba(255,255,255,0.1) !important;
-    }
-    #lpStageWrap {
-      display: flex !important;
-      flex-direction: column !important;
-      aspect-ratio: auto !important;
-      max-height: none !important;
-    }
-    #lpYtAspectBox {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000;
-      flex: 1 1 auto;
     }
     #lpStageWrap {
       position: relative;
@@ -2299,13 +2324,13 @@
       <div class="flex items-center gap-2 shrink-0">
         <span id="lpSyncBadge" class="hidden px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-[10px] font-black text-sky-300">● SYNC</span>
         <a id="lpOpenYtFallback" href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-[10px] font-black text-rose-200">YouTube ↗</a>
-        <button id="lpCloseBtn" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-500/30 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+        <button id="lpCloseBtn" type="button" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-rose-500/35 border border-white/20 text-white text-[11px] font-extrabold flex items-center gap-1 cursor-pointer whitespace-nowrap">← Return to Class Selection</button>
       </div>
     </div>
 
     <!-- Video Stage -->
     <div id="lpStageWrap" class="mx-auto w-full flex flex-col">
-      <div id="lpYtAspectBox"><div id="lpYtTarget" class="w-full h-full"></div></div>
+      <div id="lpYtAspectBox"><button id="lpFsBackBtn" type="button">← Return to Class Selection</button><div id="lpYtTarget" class="w-full h-full"></div></div>
 
       <!-- Bottom Custom Controls Bar -->
       <div id="lpControlsOverlay" class="absolute inset-x-0 bottom-0 p-3 space-y-2 z-20">
@@ -15550,7 +15575,12 @@
         if (lpPlayer) { try { lpPlayer.destroy(); } catch (_) {} lpPlayer = null; }
         const aspectBox = document.getElementById("lpYtAspectBox");
         if (aspectBox) {
-          aspectBox.innerHTML = '<div id="lpYtTarget" class="w-full h-full"></div>';
+          const oldT = document.getElementById("lpYtTarget");
+          if (oldT) oldT.remove();
+          const freshT = document.createElement("div");
+          freshT.id = "lpYtTarget";
+          freshT.className = "w-full h-full";
+          aspectBox.appendChild(freshT);
         }
       }
 
@@ -15672,6 +15702,7 @@
 
       // Wire Player Controls
       document.getElementById("lpCloseBtn").addEventListener("click", closeLuminaPlayer);
+      document.getElementById("lpFsBackBtn").addEventListener("click", closeLuminaPlayer);
       document.getElementById("lpPlayPauseBtn").addEventListener("click", () => {
         if (!lpPlayer || typeof lpPlayer.getPlayerState !== "function") return;
         const playing = lpPlayer.getPlayerState() === YT.PlayerState.PLAYING;
