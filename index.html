@@ -721,6 +721,62 @@
       animation: luminaSplashBar 1.15s ease-in-out infinite;
     }
 
+  
+    /* === LUMINA v19: TRUE FULLSCREEN WATCH TOGETHER PLAYER === */
+    #watchPlayerFullscreenShell.watch-true-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 99999 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      max-width: none !important;
+      max-height: none !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: #000000 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+    }
+    #watchPlayerFullscreenShell.watch-true-fullscreen #watchYtPlayerWrap {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      height: 100% !important;
+      aspect-ratio: auto !important;
+      border-radius: 0 !important;
+      border: none !important;
+    }
+    #watchPlayerFullscreenShell.watch-true-fullscreen #watchPlayerControlsBar {
+      position: absolute !important;
+      left: 0; right: 0; bottom: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.88)) !important;
+      padding: 16px 14px 18px !important;
+      border-radius: 0 !important;
+      border: none !important;
+    }
+
+    /* === LUMINA v19: GPU-ONLY BATTLE ARENA ANIMATIONS (ZERO LAG) === */
+    @keyframes battlePopIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes battleGlowPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.03); opacity: 1; }
+    }
+    .battle-anim-card {
+      animation: battlePopIn 0.28s cubic-bezier(.22,1,.36,1) both;
+      will-change: transform, opacity;
+    }
+    .battle-turn-pulse {
+      animation: battleGlowPulse 1.5s ease-in-out infinite;
+    }
+    .low-end-scroll {
+      -webkit-overflow-scrolling: touch;
+      contain: content;
+    }
+
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -3245,7 +3301,8 @@
       }
 
       if (snowFlakes.length === 0) {
-        const count = Math.min(58, Math.max(28, Math.floor(window.innerWidth / 24)));
+        const _isLowEnd = (navigator.deviceMemory && navigator.deviceMemory <= 4) || window.innerWidth < 640;
+        const count = _isLowEnd ? 18 : Math.min(48, Math.max(24, Math.floor(window.innerWidth / 28)));
         for (let i = 0; i < count; i++) {
           snowFlakes.push({
             x: Math.random() * canvas.width,
@@ -12415,13 +12472,33 @@
           allNotesMap = snap.val() || {};
           renderFloatingNotesRow();
         });
+        let _anonInitDone = false;
+        let _knownAnonIds = {};
         fbDb.ref("anonInbox/" + stu.uid).on("value", (snap) => {
-          myAnonInboxMap = snap.val() || {};
+          const val = snap.val() || {};
+          if (_anonInitDone) {
+            Object.entries(val).forEach(([mid, m]) => {
+              if (m && !_knownAnonIds[mid] && !m.read) {
+                // 100% Anonymous notification — NEVER reveal sender name or DP!
+                const preview = String(m.text || "New secret question!").slice(0, 110);
+                if (typeof window.triggerNativeAppNotification === "function") {
+                  window.triggerNativeAppNotification("🎭 Anonymous Question", preview, "anon_inbox", "anon", "");
+                }
+                if (typeof showToast === "function") {
+                  showToast("🎭 New anonymous question received!", "info");
+                }
+              }
+            });
+          }
+          _knownAnonIds = {};
+          Object.keys(val).forEach((k) => { _knownAnonIds[k] = true; });
+          _anonInitDone = true;
+          myAnonInboxMap = val;
+          window.__luminaAnonInboxMap = val;
           const unreadCount = Object.values(myAnonInboxMap).filter((m) => m && !m.read).length;
           const badge = document.getElementById("hubAnonBadge");
           if (badge) badge.textContent = unreadCount > 0 ? `${unreadCount} NEW` : "NGL BOX";
-          const modal = document.getElementById("luminaAnonModal");
-          if (modal && !modal.classList.contains("hidden") && activeAnonTab === "inbox") renderAnonBoxContent();
+          if (typeof window.__refreshLuminaAnonV19 === "function") window.__refreshLuminaAnonV19();
         });
         fbDb.ref("studyLibrary").on("value", (snap) => {
           studyLibraryMap = snap.val() || {};
@@ -14199,6 +14276,996 @@
         }
       }
       updateVaultCounts();
+    })();
+
+    
+    // =========================================================================
+    // LUMINA v19 PRO ENGINE:
+    //  1. Anonymous Box v2 (Auto ?anon= recipient, Multi-Select Usernames,
+    //     Edit Sent Questions, Two-Way Anonymous Replies)
+    //  2. 1v1 A/L MCQ Battle Arena v2 (Custom Code, Turn-Based Animated Match,
+    //     Live Firebase Leaderboard Rank List, 3 Languages with Sinhala Default)
+    //  3. Watch Together v2 (Admin-Visible Theory/Revision Picker, Custom Code,
+    //     Waiting Lobby, In-App Synced YouTube IFrame API Player, True Fullscreen)
+    // =========================================================================
+    (function initLuminaV19Pro() {
+
+      // -----------------------------------------------------------------------
+      // MODULE 1: LUMINA ANONYMOUS BOX v2
+      // -----------------------------------------------------------------------
+      const SENT_ANON_KEY = "lumina_sent_anon_v1";
+      function getSentAnonList() {
+        try { return JSON.parse(localStorage.getItem(SENT_ANON_KEY) || "[]"); } catch (_) { return []; }
+      }
+      function saveSentAnonList(arr) {
+        try { localStorage.setItem(SENT_ANON_KEY, JSON.stringify((arr || []).slice(0, 60))); } catch (_) {}
+      }
+
+      let anonV19Tab = "inbox";
+      let anonSelectedUids = new Set();
+      let anonSearchTerm = "";
+      let anonReplyListenerRefs = [];
+
+      function clearAnonReplyListeners() {
+        anonReplyListenerRefs.forEach((r) => { try { r.off(); } catch (_) {} });
+        anonReplyListenerRefs = [];
+      }
+
+      async function ensureUsersLoadedForAnon() {
+        if (fbDb && Object.keys(allChatUsersMap || {}).length === 0) {
+          try {
+            const snap = await fbDb.ref("users").once("value");
+            const v = snap.val();
+            if (v && typeof v === "object") allChatUsersMap = v;
+          } catch (_) {}
+        }
+      }
+
+      window.openLuminaAnonBox = async function (tab = "inbox", targetUid = "") {
+        const modal = document.getElementById("luminaAnonModal");
+        if (!modal) return;
+        anonV19Tab = tab || "inbox";
+        if (targetUid) anonSelectedUids.add(targetUid);
+        modal.classList.remove("hidden");
+        // Update tab bar to 3 tabs: Inbox / Send Secret / Sent & Replies
+        const tabBar = modal.querySelector(".anon-tab-btn")?.parentElement;
+        if (tabBar && !tabBar.dataset.v19Tabs) {
+          tabBar.dataset.v19Tabs = "1";
+          tabBar.innerHTML = `
+            <button type="button" data-anonv19="inbox" class="flex-1 py-2 rounded-xl text-[11px] font-extrabold cursor-pointer">📥 Inbox</button>
+            <button type="button" data-anonv19="send" class="flex-1 py-2 rounded-xl text-[11px] font-extrabold cursor-pointer">✉️ Send Secret</button>
+            <button type="button" data-anonv19="sent" class="flex-1 py-2 rounded-xl text-[11px] font-extrabold cursor-pointer">💬 Sent / Replies</button>
+          `;
+          tabBar.querySelectorAll("[data-anonv19]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              anonV19Tab = btn.dataset.anonv19;
+              renderAnonV19();
+            });
+          });
+        }
+        await ensureUsersLoadedForAnon();
+        renderAnonV19();
+        setTimeout(() => { if (typeof window.showLuminaFeatureInfo === "function") window.showLuminaFeatureInfo("anon", true); }, 280);
+      };
+
+      window.__refreshLuminaAnonV19 = function () {
+        const modal = document.getElementById("luminaAnonModal");
+        if (modal && !modal.classList.contains("hidden") && anonV19Tab === "inbox") {
+          renderAnonV19();
+        }
+      };
+
+      function renderAnonV19() {
+        const modal = document.getElementById("luminaAnonModal");
+        const body = document.getElementById("luminaAnonBody");
+        if (!modal || !body) return;
+        clearAnonReplyListeners();
+
+        modal.querySelectorAll("[data-anonv19]").forEach((b) => {
+          const on = b.dataset.anonv19 === anonV19Tab;
+          b.className = `flex-1 py-2 rounded-xl text-[11px] font-extrabold cursor-pointer transition ${on ? "bg-fuchsia-500 text-slate-950" : "bg-white/10 text-slate-200 hover:bg-white/15"}`;
+        });
+
+        // ---- TAB 1: MY INBOX ----
+        if (anonV19Tab === "inbox") {
+          if (!currentStudent || !currentStudent.uid) {
+            body.innerHTML = `<div class="text-center py-8 space-y-3"><div class="text-xs font-bold text-slate-300">Sign in to view your Anonymous Inbox &amp; share your link!</div><button type="button" onclick="openAuthGate('signup')" class="px-5 py-2.5 rounded-xl bg-fuchsia-500 text-slate-950 text-xs font-black cursor-pointer">Sign In</button></div>`;
+            return;
+          }
+          const baseUrl = window.location.origin + window.location.pathname;
+          const myAnonLink = `${baseUrl}?anon=${encodeURIComponent(currentStudent.uid)}`;
+          const inboxObj = window.__luminaAnonInboxMap || {};
+          const msgs = Object.entries(inboxObj).map(([id, m]) => ({ id, ...m })).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+          body.innerHTML = `
+            <div class="p-3.5 rounded-2xl bg-gradient-to-br from-fuchsia-600/25 via-purple-600/20 to-pink-600/25 border border-fuchsia-400/35 space-y-2">
+              <div class="text-xs font-extrabold text-fuchsia-200">🔗 Your Personal Anonymous Link</div>
+              <div class="flex gap-2">
+                <input id="anonV19MyLink" type="text" readonly value="${escapeHtml(myAnonLink)}" class="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-[11px] font-mono text-white" />
+                <button id="anonV19CopyLink" type="button" class="px-3.5 py-2 rounded-xl bg-fuchsia-500 text-slate-950 text-xs font-extrabold cursor-pointer">Copy</button>
+              </div>
+              <div class="text-[10px] text-slate-300">Anyone opening this link automatically gets you selected as the recipient!</div>
+            </div>
+            <div class="text-xs font-extrabold text-slate-300 pt-1">Secret Messages (${msgs.length})</div>
+            ${msgs.length === 0 ? `<div class="text-center py-8 text-xs text-slate-400">No anonymous messages yet. Share your link! 🎭</div>` : msgs.map((m) => `
+              <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-white/10 space-y-2.5">
+                <div class="flex items-center justify-between text-[10px] text-fuchsia-300 font-bold">
+                  <span>🎭 Anonymous Student ${m.edited ? "• Edited" : ""}</span>
+                  <span>${new Date(m.ts || Date.now()).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
+                </div>
+                <div class="text-sm font-bold text-white leading-relaxed">“${escapeHtml(m.text || "")}”</div>
+                ${m.reply ? `<div class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs text-emerald-200"><b>Your Reply:</b> ${escapeHtml(m.reply)}</div>` : ""}
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input type="text" data-v19-rep-in="${escapeHtml(m.id)}" value="${escapeHtml(m.reply || "")}" placeholder="Reply back anonymously..."
+                    class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-white" />
+                  <div class="flex gap-1.5">
+                    <button type="button" data-v19-send-reply="${escapeHtml(m.id)}" class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 text-[11px] font-extrabold cursor-pointer">Reply 💬</button>
+                    <button type="button" data-v19-share-st="${escapeHtml(m.id)}" class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white text-[11px] font-extrabold cursor-pointer">Status ✨</button>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+          `;
+          document.getElementById("anonV19CopyLink").addEventListener("click", () => {
+            navigator.clipboard?.writeText(myAnonLink).catch(() => {});
+            showToast("Anonymous link copied! 🎭", "success");
+          });
+          body.querySelectorAll("[data-v19-send-reply]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const mid = btn.dataset.v19SendReply;
+              const txt = (body.querySelector(`[data-v19-rep-in="${mid}"]`)?.value || "").trim();
+              if (!txt) return showToast("Type your reply first!", "info");
+              if (!fbDb) return showToast("Firebase not connected.", "error");
+              await fbDb.ref(`anonInbox/${currentStudent.uid}/${mid}`).update({ reply: txt, replyTs: Date.now(), read: true });
+              showToast("Reply sent back to the anonymous sender! 💬", "success");
+            });
+          });
+          body.querySelectorAll("[data-v19-share-st]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const mid = btn.dataset.v19ShareSt;
+              const orig = inboxObj[mid];
+              const txt = (body.querySelector(`[data-v19-rep-in="${mid}"]`)?.value || orig?.reply || "").trim();
+              if (!txt) return showToast("Type your reply first!", "info");
+              if (!fbDb) return showToast("Firebase not connected.", "error");
+              await fbDb.ref(`anonInbox/${currentStudent.uid}/${mid}`).update({ reply: txt, replyTs: Date.now(), read: true });
+              await fbDb.ref("statuses").push({
+                uid: currentStudent.uid, userName: currentStudent.name || "Student",
+                text: `🎭 ANONYMOUS Q:\n"${orig.text}"\n\n💬 MY REPLY:\n${txt}`,
+                photoUrl: "", videoFileId: "", videoMimeType: "", privacy: "all", allowedUsernames: [], ts: Date.now()
+              });
+              showToast("Published Q&A card to your 24h Status! ✨", "success");
+            });
+          });
+          msgs.forEach((m) => { if (!m.read && fbDb) fbDb.ref(`anonInbox/${currentStudent.uid}/${m.id}/read`).set(true).catch(() => {}); });
+          return;
+        }
+
+        // ---- TAB 2: SEND SECRET (MULTI-SELECT USERNAMES + AUTO ?anon=) ----
+        if (anonV19Tab === "send") {
+          const allEntries = Object.entries(allChatUsersMap || {})
+            .filter(([uid]) => !currentStudent || uid !== currentStudent.uid)
+            .map(([uid, u]) => ({ uid, name: u.name || "Student", username: u.username || "student" }));
+
+          // Ensure any ?anon=<uid> recipient appears even if not in users map yet
+          anonSelectedUids.forEach((uid) => {
+            if (!allEntries.some((x) => x.uid === uid)) {
+              allEntries.unshift({ uid, name: "Link Recipient", username: uid.slice(0, 8) });
+            }
+          });
+
+          const q = anonSearchTerm.trim().toLowerCase();
+          const filtered = q ? allEntries.filter((u) => u.name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q)) : allEntries;
+
+          body.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-extrabold text-fuchsia-200">Selected Recipients: ${anonSelectedUids.size}</span>
+                ${anonSelectedUids.size > 0 ? `<button id="anonClearSelBtn" type="button" class="text-[11px] font-bold text-slate-400 hover:text-white cursor-pointer">Clear all</button>` : ""}
+              </div>
+              <input id="anonUserSearchIn" type="text" value="${escapeHtml(anonSearchTerm)}" placeholder="🔍 Search @username or name..."
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs text-white" />
+              <div class="max-h-40 overflow-y-auto low-end-scroll space-y-1.5 pr-1">
+                ${filtered.length === 0 ? `<div class="text-center py-4 text-xs text-slate-400">No users found yet. Make sure Firebase is connected.</div>` : filtered.map((u) => {
+                  const chk = anonSelectedUids.has(u.uid);
+                  return `<label class="flex items-center gap-2.5 p-2 rounded-xl border cursor-pointer transition ${chk ? "bg-fuchsia-500/20 border-fuchsia-400/50" : "bg-slate-950/70 border-white/10 hover:bg-white/5"}">
+                    <input type="checkbox" data-anon-pick="${escapeHtml(u.uid)}" ${chk ? "checked" : ""} class="w-4 h-4 accent-fuchsia-400 rounded shrink-0" />
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-extrabold text-white truncate">${escapeHtml(u.name)}</div>
+                      <div class="text-[10px] text-emerald-300 truncate">@${escapeHtml(u.username)}</div>
+                    </div>
+                  </label>`;
+                }).join("")}
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Your Secret Question (Editable after sending)</label>
+                <textarea id="anonV19MsgIn" rows="3" maxlength="280" placeholder="Ask anything honestly... Sender is 100% hidden 🤫"
+                  class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-fuchsia-400/35 text-sm text-white outline-none focus:border-fuchsia-400"></textarea>
+              </div>
+              <button id="anonV19SendBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white text-sm font-black cursor-pointer shadow-lg">
+                Send Anonymous Question 🎭 (${anonSelectedUids.size})
+              </button>
+            </div>
+          `;
+          document.getElementById("anonUserSearchIn").addEventListener("input", (e) => {
+            anonSearchTerm = e.target.value;
+            renderAnonV19();
+            const inp = document.getElementById("anonUserSearchIn");
+            if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+          });
+          const clr = document.getElementById("anonClearSelBtn");
+          if (clr) clr.addEventListener("click", () => { anonSelectedUids.clear(); renderAnonV19(); });
+          body.querySelectorAll("[data-anon-pick]").forEach((cb) => {
+            cb.addEventListener("change", () => {
+              if (cb.checked) anonSelectedUids.add(cb.dataset.anonPick);
+              else anonSelectedUids.delete(cb.dataset.anonPick);
+              const sendBtn = document.getElementById("anonV19SendBtn");
+              if (sendBtn) sendBtn.textContent = `Send Anonymous Question 🎭 (${anonSelectedUids.size})`;
+            });
+          });
+          document.getElementById("anonV19SendBtn").addEventListener("click", async () => {
+            const text = document.getElementById("anonV19MsgIn").value.trim();
+            if (anonSelectedUids.size === 0) return showToast("Select at least 1 recipient!", "info");
+            if (!text) return showToast("Write your question first!", "info");
+            if (!fbDb) {
+              if (typeof initFirebaseIfConfigured === "function") initFirebaseIfConfigured();
+              if (!fbDb) return showToast("Firebase not connected. Check internet!", "error");
+            }
+            const btn = document.getElementById("anonV19SendBtn");
+            btn.disabled = true; btn.textContent = "Sending...";
+            try {
+              const sentArr = getSentAnonList();
+              const targetIds = Array.from(anonSelectedUids);
+              for (const tUid of targetIds) {
+                const ref = fbDb.ref("anonInbox/" + tUid).push();
+                await ref.set({ text, ts: Date.now(), read: false, edited: false });
+                const u = allChatUsersMap[tUid] || {};
+                sentArr.unshift({ targetUid: tUid, targetName: u.name || u.username || "Student", msgId: ref.key, text, reply: "", ts: Date.now() });
+              }
+              saveSentAnonList(sentArr);
+              document.getElementById("anonV19MsgIn").value = "";
+              showToast(`Secret message sent to ${targetIds.length} recipient(s)! 🤫`, "success");
+              anonV19Tab = "sent";
+              renderAnonV19();
+            } catch (err) {
+              showToast("Send failed: " + (err?.message || "Check Firebase rules"), "error");
+              btn.disabled = false; btn.textContent = `Send Anonymous Question 🎭 (${anonSelectedUids.size})`;
+            }
+          });
+          return;
+        }
+
+        // ---- TAB 3: SENT SECRETS (EDIT SENT + LIVE ANONYMOUS REPLIES) ----
+        const sentArr = getSentAnonList();
+        if (sentArr.length === 0) {
+          body.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">You haven't sent any anonymous questions from this device yet.</div>`;
+          return;
+        }
+        body.innerHTML = `<div class="space-y-2.5">${sentArr.map((s, idx) => `
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-white/10 space-y-2">
+            <div class="flex items-center justify-between text-[10px] font-bold">
+              <span class="text-fuchsia-300">To: ${escapeHtml(s.targetName || "Student")}</span>
+              <span class="text-slate-400">${new Date(s.ts || Date.now()).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
+            </div>
+            <div class="flex gap-2">
+              <input type="text" data-edit-sent-in="${idx}" value="${escapeHtml(s.text || "")}" class="flex-1 px-3 py-1.5 rounded-xl bg-slate-950 border border-white/15 text-xs text-white" />
+              <button type="button" data-save-sent-edit="${idx}" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-[11px] font-extrabold cursor-pointer">Save Edit</button>
+            </div>
+            <div id="sentAnonReply_${idx}" class="${s.reply ? "" : "hidden"} p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs text-emerald-200">
+              <b>💬 Reply:</b> ${escapeHtml(s.reply || "")}
+            </div>
+          </div>
+        `).join("")}</div>`;
+
+        body.querySelectorAll("[data-save-sent-edit]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const idx = Number(btn.dataset.saveSentEdit);
+            const item = sentArr[idx];
+            const newTxt = (body.querySelector(`[data-edit-sent-in="${idx}"]`)?.value || "").trim();
+            if (!newTxt || !item || !fbDb) return;
+            try {
+              await fbDb.ref(`anonInbox/${item.targetUid}/${item.msgId}`).update({ text: newTxt, edited: true });
+              sentArr[idx].text = newTxt;
+              saveSentAnonList(sentArr);
+              showToast("Question updated! ✏️", "success");
+            } catch (err) {
+              showToast("Edit failed: " + (err?.message || "Error"), "error");
+            }
+          });
+        });
+
+        // Listen live for replies to my sent anonymous questions!
+        if (fbDb) {
+          sentArr.slice(0, 15).forEach((item, idx) => {
+            const r = fbDb.ref(`anonInbox/${item.targetUid}/${item.msgId}/reply`);
+            r.on("value", (snap) => {
+              const rep = snap.val();
+              if (rep) {
+                const el = document.getElementById(`sentAnonReply_${idx}`);
+                if (el) { el.classList.remove("hidden"); el.innerHTML = `<b>💬 Reply:</b> ${escapeHtml(rep)}`; }
+                if (sentArr[idx].reply !== rep) {
+                  sentArr[idx].reply = rep;
+                  saveSentAnonList(sentArr);
+                }
+              }
+            });
+            anonReplyListenerRefs.push(r);
+          });
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // MODULE 2: 1v1 TURN-BASED BATTLE ARENA + CUSTOM CODE + LEADERBOARD
+      // -----------------------------------------------------------------------
+      const BATTLE_BANK_V19 = {
+        si: {
+          Chemistry: [
+            { q: "n = 3 සහ l = 2 ක්වොන්ටම් අංක දරන කාක්ෂිකය කුමක්ද?", o: ["3s", "3p", "3d", "4p"], a: 2 },
+            { q: "VSEPR සිද්ධාන්තය අනුව SF₆ අණුවේ හැඩය කුමක්ද?", o: ["චතුස්තලීය", "අෂ්ටතලීය", "ත්‍රිකෝණාකාර ද්විපිරමීඩීය", "සමචතුරස්‍ර තලීය"], a: 1 },
+            { q: "තනුක HCl සහ Na₂CO₃ ප්‍රතික්‍රියා කළ විට පිටවන වායුව?", o: ["H₂", "Cl₂", "CO₂", "SO₂"], a: 2 },
+            { q: "CH₃-CH(OH)-CH₃ හි IUPAC නාමය?", o: ["Propan-1-ol", "Propan-2-ol", "Propanal", "Propanone"], a: 1 },
+            { q: "25°C දී 0.01 M HCl ජලීය ද්‍රාවණයක pH අගය?", o: ["1", "2", "12", "7"], a: 1 }
+          ],
+          Physics: [
+            { q: "චුම්භක ස්‍රාවයේ SI ඒකකය?", o: ["ටෙස්ලා (T)", "වෙබර් (Wb)", "හෙන්රි (H)", "ෆැරඩ් (F)"], a: 1 },
+            { q: "නිශ්චලතාවයෙන් 2 m/s² ත්වරණයෙන් තත්. 5කදී යන දුර?", o: ["10 m", "20 m", "25 m", "50 m"], a: 2 },
+            { q: "ධ්‍රැවීකරණය කළ නොහැකි තරංග වර්ගය?", o: ["ආලෝක තරංග", "X-කිරණ", "රේඩියෝ තරංග", "වාතයේ ධ්වනි තරංග"], a: 3 },
+            { q: "6 Ω ප්‍රතිරෝධක 2ක් සමාන්තරගතව සම්බන්ධ කළ විට සමක ප්‍රතිරෝධය?", o: ["12 Ω", "6 Ω", "3 Ω", "1.5 Ω"], a: 2 },
+            { q: "ක්ෂමතාවයේ (Power) මාන සූත්‍රය?", o: ["ML²T⁻²", "ML²T⁻³", "MLT⁻²", "ML⁻¹T⁻²"], a: 1 }
+          ],
+          Biology: [
+            { q: "ATP නිපදවන ප්‍රධාන ඉන්ද්‍රියිකාව?", o: ["රයිබොසෝම", "ගොල්ගි", "මයිටොකොන්ඩ්‍රියාව", "ලයිසොසෝම"], a: 2 },
+            { q: "වර්ණදේහ සමක තලයේ පෙළගැසෙන අවධිය?", o: ["පූර්ව", "යෝග (Metaphase)", "වියෝග", "අන්ත"], a: 1 },
+            { q: "රුධිර ග්ලූකෝස් අඩු කරන හෝමෝනය?", o: ["ග්ලූකගොන්", "ඇඩ්‍රිනලින්", "ඉන්සියුලින්", "තයිරොක්සින්"], a: 2 },
+            { q: "Xylem වාහිනී ප්‍රධාන වශයෙන් පරිවහනය කරන්නේ?", o: ["සුක්‍රෝස්", "ජලය හා ඛනිජ", "ඇමයිනෝ අම්ල", "හෝමෝන"], a: 1 },
+            { q: "DNA ප්‍රතිවලිත වීම?", o: ["සංරක්ෂණශීලී", "විසුරුණු", "අර්ධ සංරක්ෂණශීලී", "අසංරක්ෂණශීලී"], a: 2 }
+          ],
+          "Combined Maths": [
+            { q: "sin(3x) හි ව්‍යුත්පන්නය?", o: ["cos(3x)", "3cos(3x)", "-3cos(3x)", "3sin(3x)"], a: 1 },
+            { q: "∫₀¹ 3x² dx අගය?", o: ["1", "2", "3", "1/3"], a: 0 },
+            { q: "z = 3 + 4i නම් |z| අගය?", o: ["7", "5", "25", "√7"], a: 1 },
+            { q: "2x² - 8x + 6 = 0 මූලයන්ගේ එකතුව?", o: ["3", "4", "-4", "8"], a: 1 },
+            { q: "'MATH' අකුරු 4 සැකසිය හැකි ආකාර?", o: ["12", "16", "24", "64"], a: 2 }
+          ]
+        },
+        en: {
+          Chemistry: [
+            { q: "Which orbital has n = 3 and l = 2?", o: ["3s", "3p", "3d", "4p"], a: 2 },
+            { q: "Geometry of SF₆?", o: ["Tetrahedral", "Octahedral", "Trigonal bipyramidal", "Square planar"], a: 1 },
+            { q: "Gas evolved from Dil. HCl + Na₂CO₃?", o: ["H₂", "Cl₂", "CO₂", "SO₂"], a: 2 },
+            { q: "IUPAC name of CH₃-CH(OH)-CH₃?", o: ["Propan-1-ol", "Propan-2-ol", "Propanal", "Propanone"], a: 1 },
+            { q: "pH of 0.01 M HCl at 25°C?", o: ["1", "2", "12", "7"], a: 1 }
+          ],
+          Physics: [
+            { q: "SI unit of magnetic flux?", o: ["Tesla", "Weber", "Henry", "Farad"], a: 1 },
+            { q: "From rest, a = 2 m/s². Distance in 5 s?", o: ["10 m", "20 m", "25 m", "50 m"], a: 2 },
+            { q: "Which wave CANNOT be polarized?", o: ["Light", "X-rays", "Radio", "Sound in air"], a: 3 },
+            { q: "Two 6 Ω resistors in parallel?", o: ["12 Ω", "6 Ω", "3 Ω", "1.5 Ω"], a: 2 },
+            { q: "Dimensional formula of Power?", o: ["ML²T⁻²", "ML²T⁻³", "MLT⁻²", "ML⁻¹T⁻²"], a: 1 }
+          ],
+          Biology: [
+            { q: "Primary site of ATP synthesis?", o: ["Ribosome", "Golgi", "Mitochondrion", "Lysosome"], a: 2 },
+            { q: "Chromosomes align at metaphase plate in:", o: ["Prophase", "Metaphase", "Anaphase", "Telophase"], a: 1 },
+            { q: "Hormone lowering blood glucose?", o: ["Glucagon", "Adrenaline", "Insulin", "Thyroxine"], a: 2 },
+            { q: "Xylem mainly transports:", o: ["Sucrose", "Water & minerals", "Amino acids", "Hormones"], a: 1 },
+            { q: "DNA replication is:", o: ["Conservative", "Dispersive", "Semi-conservative", "Random"], a: 2 }
+          ],
+          "Combined Maths": [
+            { q: "Derivative of sin(3x)?", o: ["cos(3x)", "3cos(3x)", "-3cos(3x)", "3sin(3x)"], a: 1 },
+            { q: "∫₀¹ 3x² dx = ?", o: ["1", "2", "3", "1/3"], a: 0 },
+            { q: "If z = 3 + 4i, |z| = ?", o: ["7", "5", "25", "√7"], a: 1 },
+            { q: "Sum of roots of 2x² - 8x + 6 = 0?", o: ["3", "4", "-4", "8"], a: 1 },
+            { q: "Permutations of 'MATH'?", o: ["12", "16", "24", "64"], a: 2 }
+          ]
+        },
+        ta: {
+          Chemistry: [
+            { q: "n = 3, l = 2 கொண்ட ஒழுக்கு?", o: ["3s", "3p", "3d", "4p"], a: 2 },
+            { q: "SF₆ மூலக்கூறின் வடிவம்?", o: ["நான்முகி", "எண்முகி", "முக்கோண இருபிரமிடு", "சதுரத் தளம்"], a: 1 },
+            { q: "HCl + Na₂CO₃ வெளிவரும் வாயு?", o: ["H₂", "Cl₂", "CO₂", "SO₂"], a: 2 },
+            { q: "CH₃-CH(OH)-CH₃ IUPAC பெயர்?", o: ["Propan-1-ol", "Propan-2-ol", "Propanal", "Propanone"], a: 1 },
+            { q: "0.01 M HCl இன் pH?", o: ["1", "2", "12", "7"], a: 1 }
+          ],
+          Physics: [
+            { q: "காந்தப் பாயத்தின் SI அலகு?", o: ["டெஸ்லா", "வெபர்", "ஹென்றி", "பாரட்"], a: 1 },
+            { q: "a = 2 m/s², 5 s இல் தூரம்?", o: ["10 m", "20 m", "25 m", "50 m"], a: 2 },
+            { q: "முனைவாக்கம் அடையாத அலை?", o: ["ஒளி", "X-கதிர்", "வானொலி", "ஒலி அலை"], a: 3 },
+            { q: "இரு 6 Ω தடைகள் சமாந்தரமாக?", o: ["12 Ω", "6 Ω", "3 Ω", "1.5 Ω"], a: 2 },
+            { q: "வலுவின் பரிமாணச் சூத்திரம்?", o: ["ML²T⁻²", "ML²T⁻³", "MLT⁻²", "ML⁻¹T⁻²"], a: 1 }
+          ],
+          Biology: [
+            { q: "ATP தொகுப்பின் முக்கிய புன்னங்கம்?", o: ["ரைபோசோம்", "கொல்கி", "மைட்டோகொன்ட்ரியா", "லைசோசோம்"], a: 2 },
+            { q: "நிறமூர்த்தங்கள் நடுத்தளத்தில் ஒழுங்குபடும் அவத்தை?", o: ["முதலவத்தை", "நடுவத்தை", "மேலவத்தை", "ஈறவத்தை"], a: 1 },
+            { q: "இரத்த குளுக்கோஸைக் குறைக்கும் ஓமோன்?", o: ["குளுக்ககோன்", "அட்ரினலின்", "இன்சுலின்", "தைரொக்சின்"], a: 2 },
+            { q: "காழ் (Xylem) கடத்துவது?", o: ["சுக்குரோஸ்", "நீரும் அயன்களும்", "அமினோ அமிலம்", "ஓமோன்"], a: 1 },
+            { q: "DNA இரட்டித்தல் முறை?", o: ["காப்பு", "சிதறல்", "அரைக் காப்பு", "காப்பற்ற"], a: 2 }
+          ],
+          "Combined Maths": [
+            { q: "sin(3x) இன் வகையீடு?", o: ["cos(3x)", "3cos(3x)", "-3cos(3x)", "3sin(3x)"], a: 1 },
+            { q: "∫₀¹ 3x² dx = ?", o: ["1", "2", "3", "1/3"], a: 0 },
+            { q: "z = 3 + 4i எனில் |z|?", o: ["7", "5", "25", "√7"], a: 1 },
+            { q: "2x² - 8x + 6 = 0 மூலங்களின் கூட்டுத்தொகை?", o: ["3", "4", "-4", "8"], a: 1 },
+            { q: "'MATH' ஒழுங்குபடுத்தும் வழிகள்?", o: ["12", "16", "24", "64"], a: 2 }
+          ]
+        }
+      };
+
+      const B_ICONS = { Chemistry: "🧪", Physics: "⚡", Biology: "🧬", "Combined Maths": "📐" };
+      let v19BLang = localStorage.getItem("lumina_battle_lang_v1") || "si";
+      let v19BSub = "Chemistry";
+      let v19BRef = null;
+      let v19BTimer = null;
+
+      function stopB19() {
+        if (v19BTimer) { clearInterval(v19BTimer); v19BTimer = null; }
+        if (v19BRef) { try { v19BRef.off(); } catch (_) {} v19BRef = null; }
+      }
+      function bRank(xp) {
+        const v = Number(xp || 0);
+        if (v >= 1000) return { label: "👑 Island Ranker", pct: 100, next: "MAX" };
+        if (v >= 500)  return { label: "💎 Diamond", pct: ((v - 500) / 500) * 100, next: 1000 };
+        if (v >= 250)  return { label: "🥇 Gold", pct: ((v - 250) / 250) * 100, next: 500 };
+        if (v >= 100)  return { label: "🥈 Silver", pct: ((v - 100) / 150) * 100, next: 250 };
+        return { label: "🥉 Bronze", pct: (v / 100) * 100, next: 100 };
+      }
+
+      window.openLuminaMcqBattle = function () {
+        if (!currentStudent || !currentStudent.uid) {
+          showToast("Please sign in first to play 1v1 MCQ Battle!", "info");
+          if (typeof openAuthGate === "function") openAuthGate("signup");
+          return;
+        }
+        stopB19();
+        document.getElementById("luminaBattleModal").classList.remove("hidden");
+        renderBLobbyV19();
+        setTimeout(() => { if (typeof window.showLuminaFeatureInfo === "function") window.showLuminaFeatureInfo("battle", true); }, 280);
+      };
+
+      function renderBLobbyV19() {
+        const xp = Number(currentStudent.battleXp || 0);
+        const rk = bRank(xp);
+        const rb = document.getElementById("battleRankBanner");
+        if (rb) rb.textContent = `${rk.label} • ${xp} XP`;
+        const body = document.getElementById("luminaBattleBody");
+        body.innerHTML = `
+          <div class="space-y-3.5 battle-anim-card">
+            <div class="flex gap-2">
+              <button type="button" id="bShowRanksBtn" class="flex-1 py-2 rounded-xl bg-amber-500/20 border border-amber-400/35 text-amber-200 text-xs font-extrabold cursor-pointer">🏆 View Live Rank List</button>
+              <button type="button" id="bSoloBtn19" class="flex-1 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-xs font-extrabold cursor-pointer">⚡ Solo Practice</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${[{id:"si",l:"🇱🇰 සිංහල"},{id:"en",l:"🇬🇧 English"},{id:"ta",l:"🇮🇳 தமிழ்"}].map((x) =>
+                `<button type="button" data-bl19="${x.id}" class="py-2 rounded-xl text-xs font-extrabold border cursor-pointer ${v19BLang===x.id?"bg-emerald-500 text-slate-950 border-emerald-300":"bg-white/5 text-slate-200 border-white/10"}">${x.l}</button>`
+              ).join("")}
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              ${Object.keys(BATTLE_BANK_V19[v19BLang]).map((s) =>
+                `<button type="button" data-bs19="${escapeHtml(s)}" class="p-2.5 rounded-xl border text-left flex items-center gap-2 cursor-pointer ${v19BSub===s?"bg-amber-500/25 border-amber-400 text-white":"bg-white/5 border-white/10 text-slate-200"}">
+                  <span>${B_ICONS[s]}</span><span class="text-xs font-extrabold truncate">${escapeHtml(s)}</span>
+                </button>`
+              ).join("")}
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-amber-400/30 space-y-2">
+              <div class="text-xs font-extrabold text-amber-300">⚔️ Create 1v1 Room (Your Custom Code)</div>
+              <div class="flex gap-2">
+                <input id="bCustomCodeIn" type="text" maxlength="10" placeholder="Type code (e.g. CHEM1)" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs font-mono uppercase text-white" />
+                <button id="bCreateCustomBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-xs font-black cursor-pointer">Create</button>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-emerald-400/25 space-y-2">
+              <div class="text-xs font-extrabold text-emerald-300">🔑 Join Friend's Room Code</div>
+              <div class="flex gap-2">
+                <input id="bJoinCode19" type="text" maxlength="10" placeholder="Enter friend's code..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs font-mono uppercase text-white" />
+                <button id="bJoinBtn19" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black cursor-pointer">Join Battle</button>
+              </div>
+            </div>
+          </div>`;
+
+        body.querySelectorAll("[data-bl19]").forEach((b) => b.addEventListener("click", () => {
+          v19BLang = b.dataset.bl19; localStorage.setItem("lumina_battle_lang_v1", v19BLang); renderBLobbyV19();
+        }));
+        body.querySelectorAll("[data-bs19]").forEach((b) => b.addEventListener("click", () => { v19BSub = b.dataset.bs19; renderBLobbyV19(); }));
+        document.getElementById("bShowRanksBtn").addEventListener("click", renderBattleLeaderboard);
+        document.getElementById("bSoloBtn19").addEventListener("click", () => runSoloBattleV19(v19BSub, v19BLang));
+        document.getElementById("bCreateCustomBtn").addEventListener("click", async () => {
+          if (!fbDb) return showToast("Firebase required for live 1v1.", "error");
+          const raw = document.getElementById("bCustomCodeIn").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+          const code = raw || Math.random().toString(36).substring(2, 6).toUpperCase();
+          await fbDb.ref("mcqBattles/" + code).set({
+            subject: v19BSub, lang: v19BLang, status: "waiting", turn: "p1", qIdx: 0,
+            p1: { uid: currentStudent.uid, name: currentStudent.name || "Player 1", score: 0 },
+            p2: null, lastMsg: "", updatedAt: Date.now()
+          });
+          attachTurnBattleArena(code, "p1");
+        });
+        document.getElementById("bJoinBtn19").addEventListener("click", async () => {
+          if (!fbDb) return showToast("Firebase required for live 1v1.", "error");
+          const code = document.getElementById("bJoinCode19").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+          if (!code) return showToast("Enter the room code first!", "info");
+          const snap = await fbDb.ref("mcqBattles/" + code).once("value");
+          if (!snap.exists()) return showToast("Room code not found!", "error");
+          await fbDb.ref("mcqBattles/" + code).update({
+            status: "playing",
+            p2: { uid: currentStudent.uid, name: currentStudent.name || "Player 2", score: 0 },
+            updatedAt: Date.now()
+          });
+          attachTurnBattleArena(code, "p2");
+        });
+      }
+
+      async function renderBattleLeaderboard() {
+        const body = document.getElementById("luminaBattleBody");
+        body.innerHTML = `<div class="text-center py-6 text-xs text-slate-300">Loading Rank List...</div>`;
+        let rows = [];
+        if (fbDb) {
+          const snap = await fbDb.ref("battleLeaderboard").once("value");
+          rows = Object.values(snap.val() || {}).sort((a, b) => (b.xp || 0) - (a.xp || 0)).slice(0, 20);
+        }
+        body.innerHTML = `
+          <div class="space-y-3 battle-anim-card">
+            <div class="flex items-center justify-between">
+              <div class="text-sm font-black text-amber-300">🏆 Island Rank List</div>
+              <button id="bBackLobbyBtn" type="button" class="px-3 py-1 rounded-lg bg-white/10 text-xs font-bold cursor-pointer">← Back</button>
+            </div>
+            ${rows.length === 0 ? `<div class="text-center py-6 text-xs text-slate-400">No ranked matches played yet. Be #1!</div>` : rows.map((r, i) => `
+              <div class="p-3 rounded-2xl bg-slate-950/90 border ${i===0?"border-amber-400/60":"border-white/10"} flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-7 h-7 rounded-full flex items-center justify-center font-black ${i===0?"bg-amber-400 text-slate-950":i===1?"bg-slate-300 text-slate-950":i===2?"bg-orange-400 text-slate-950":"bg-white/10 text-white"}">${i+1}</span>
+                  <div class="min-w-0"><div class="font-extrabold text-white truncate">${escapeHtml(r.name || "Student")}</div><div class="text-[10px] text-emerald-300">${bRank(r.xp).label} • ${r.wins || 0} Wins</div></div>
+                </div>
+                <span class="font-mono font-black text-amber-300">${r.xp || 0} XP</span>
+              </div>`).join("")}
+          </div>`;
+        document.getElementById("bBackLobbyBtn").addEventListener("click", renderBLobbyV19);
+      }
+
+      function saveLeaderboardXp(addXp, isWin) {
+        const newXp = Number(currentStudent.battleXp || 0) + addXp;
+        currentStudent.battleXp = newXp;
+        saveStoredStudent(currentStudent);
+        if (fbDb) {
+          fbDb.ref("users/" + currentStudent.uid + "/battleXp").set(newXp).catch(() => {});
+          const lbRef = fbDb.ref("battleLeaderboard/" + currentStudent.uid);
+          lbRef.once("value", (s) => {
+            const cur = s.val() || { name: currentStudent.name || "Student", xp: 0, wins: 0 };
+            lbRef.set({ uid: currentStudent.uid, name: currentStudent.name || cur.name || "Student", xp: Math.max(newXp, (cur.xp || 0) + addXp), wins: (cur.wins || 0) + (isWin ? 1 : 0), updatedAt: Date.now() });
+          });
+        }
+        return newXp;
+      }
+
+      function attachTurnBattleArena(code, role) {
+        stopB19();
+        v19BRef = fbDb.ref("mcqBattles/" + code);
+        let finishedSaved = false;
+        v19BRef.on("value", (snap) => {
+          const d = snap.val();
+          if (!d) return;
+          const body = document.getElementById("luminaBattleBody");
+          const qs = (BATTLE_BANK_V19[d.lang] && BATTLE_BANK_V19[d.lang][d.subject]) || BATTLE_BANK_V19.si.Chemistry;
+
+          if (d.status === "waiting") {
+            body.innerHTML = `
+              <div class="text-center py-8 space-y-4 battle-anim-card">
+                <div class="w-14 h-14 mx-auto rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-2xl battle-turn-pulse">⚔️</div>
+                <div class="text-xs font-bold text-slate-300">Share this code with your friend (${escapeHtml(d.subject)} • ${String(d.lang).toUpperCase()})</div>
+                <div class="text-4xl font-black font-mono tracking-widest text-amber-300">${escapeHtml(code)}</div>
+                <div class="text-xs text-slate-400">Waiting for opponent to enter code...</div>
+                <button id="bCopy19" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black cursor-pointer">📋 Copy Code</button>
+              </div>`;
+            document.getElementById("bCopy19").addEventListener("click", () => {
+              navigator.clipboard?.writeText(code).catch(() => {});
+              showToast("Code copied! Send it to your friend.", "success");
+            });
+            return;
+          }
+
+          const p1 = d.p1 || { name: "P1", score: 0 };
+          const p2 = d.p2 || { name: "P2", score: 0 };
+          const qIdx = Number(d.qIdx || 0);
+          const totalTurns = qs.length;
+
+          if (d.status === "done" || qIdx >= totalTurns) {
+            const mySc = role === "p1" ? p1.score : p2.score;
+            const oppSc = role === "p1" ? p2.score : p1.score;
+            const won = mySc > oppSc;
+            if (!finishedSaved) { finishedSaved = true; saveLeaderboardXp(mySc * 25 + (won ? 50 : 10), won); }
+            body.innerHTML = `
+              <div class="text-center py-5 space-y-3 battle-anim-card">
+                <div class="text-5xl">${won ? "🏆" : mySc === oppSc ? "🤝" : "🔥"}</div>
+                <h4 class="text-xl font-black text-white">${won ? "VICTORY!" : mySc === oppSc ? "DRAW MATCH!" : "GOOD FIGHT!"}</h4>
+                <div class="grid grid-cols-2 gap-2 text-xs font-extrabold">
+                  <div class="p-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200">${escapeHtml(p1.name)}<div class="text-2xl font-black text-white">${p1.score}</div></div>
+                  <div class="p-3 rounded-2xl bg-sky-500/20 border border-sky-400/40 text-sky-200">${escapeHtml(p2.name)}<div class="text-2xl font-black text-white">${p2.score}</div></div>
+                </div>
+                <div class="flex gap-2 justify-center pt-2">
+                  <button id="bViewLbDone" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black cursor-pointer">🏆 Rank List</button>
+                  <button id="bLobbyDone" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 text-white text-xs font-bold cursor-pointer">New Match</button>
+                </div>
+              </div>`;
+            document.getElementById("bViewLbDone").addEventListener("click", renderBattleLeaderboard);
+            document.getElementById("bLobbyDone").addEventListener("click", renderBLobbyV19);
+            return;
+          }
+
+          const myTurn = d.turn === role;
+          const q = qs[qIdx];
+          body.innerHTML = `
+            <div class="space-y-3 battle-anim-card">
+              <div class="grid grid-cols-2 gap-2 text-xs font-extrabold">
+                <div class="p-2.5 rounded-xl border ${d.turn==="p1"?"bg-emerald-500/25 border-emerald-400 battle-turn-pulse":"bg-white/5 border-white/10"} flex justify-between"><span class="truncate">${escapeHtml(p1.name)}</span><span class="text-emerald-300">${p1.score}</span></div>
+                <div class="p-2.5 rounded-xl border ${d.turn==="p2"?"bg-sky-500/25 border-sky-400 battle-turn-pulse":"bg-white/5 border-white/10"} flex justify-between"><span class="truncate">${escapeHtml(p2.name)}</span><span class="text-sky-300">${p2.score}</span></div>
+              </div>
+              <div class="flex gap-1.5">${qs.map((_, i) => `<div class="h-1.5 flex-1 rounded-full ${i<qIdx?"bg-emerald-400":i===qIdx?"bg-amber-400":"bg-white/10"}"></div>`).join("")}</div>
+              <div class="text-center text-xs font-black ${myTurn?"text-emerald-300":"text-amber-300"}">
+                ${myTurn ? "🟢 YOUR TURN — Pick an answer!" : `⏳ Waiting for ${escapeHtml(role==="p1"?p2.name:p1.name)}...`}
+              </div>
+              ${d.lastMsg ? `<div class="text-center text-[11px] font-bold text-slate-300">${escapeHtml(d.lastMsg)}</div>` : ""}
+              <div class="p-4 rounded-2xl bg-slate-950/90 border border-white/15 text-sm font-bold text-white leading-relaxed">${escapeHtml(q.q)}</div>
+              <div class="space-y-2">
+                ${q.o.map((opt, oi) => `
+                  <button type="button" data-tb-ans="${oi}" ${myTurn?"":"disabled"} class="w-full text-left px-4 py-3 rounded-xl border text-xs font-bold transition ${myTurn?"bg-white/5 hover:bg-emerald-500/20 border-white/15 cursor-pointer text-white":"bg-white/5 border-white/5 opacity-55 text-slate-400"}">
+                    <span class="text-amber-300 font-black mr-1">${oi+1}.</span> ${escapeHtml(opt)}
+                  </button>`).join("")}
+              </div>
+            </div>`;
+          if (myTurn) {
+            body.querySelectorAll("[data-tb-ans]").forEach((btn) => {
+              btn.addEventListener("click", async () => {
+                const pick = Number(btn.dataset.tbAns);
+                const correct = pick === q.a;
+                const nextScore = Number((role === "p1" ? p1.score : p2.score) || 0) + (correct ? 1 : 0);
+                const nextIdx = qIdx + 1;
+                const nextTurn = role === "p1" ? "p2" : "p1";
+                const myName = role === "p1" ? p1.name : p2.name;
+                await fbDb.ref("mcqBattles/" + code).update({
+                  [`${role}/score`]: nextScore,
+                  qIdx: nextIdx,
+                  turn: nextTurn,
+                  status: nextIdx >= totalTurns ? "done" : "playing",
+                  lastMsg: correct ? `✅ ${myName} got Q${qIdx+1} RIGHT!` : `❌ ${myName} missed Q${qIdx+1}`,
+                  updatedAt: Date.now()
+                });
+              });
+            });
+          }
+        });
+      }
+
+      function runSoloBattleV19(sub, lang) {
+        const qs = (BATTLE_BANK_V19[lang] && BATTLE_BANK_V19[lang][sub]) || BATTLE_BANK_V19.si.Chemistry;
+        let idx = 0, sc = 0, timeLeft = 60;
+        if (v19BTimer) clearInterval(v19BTimer);
+        function draw() {
+          const body = document.getElementById("luminaBattleBody");
+          if (idx >= qs.length || timeLeft <= 0) {
+            if (v19BTimer) { clearInterval(v19BTimer); v19BTimer = null; }
+            const totalXp = saveLeaderboardXp(sc * 20, sc >= 4);
+            body.innerHTML = `<div class="text-center py-6 space-y-3 battle-anim-card">
+              <div class="text-5xl">${sc>=4?"🏆":"⚡"}</div>
+              <div class="text-xl font-black text-white">Score: ${sc}/${qs.length}</div>
+              <div class="text-xs font-bold text-amber-300">${bRank(totalXp).label} • ${totalXp} XP</div>
+              <div class="flex gap-2 justify-center"><button id="bSoloLb" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-black cursor-pointer">🏆 Rank List</button><button id="bSoloBack" class="px-4 py-2 rounded-xl bg-white/10 text-white text-xs font-bold cursor-pointer">Back</button></div>
+            </div>`;
+            document.getElementById("bSoloLb").addEventListener("click", renderBattleLeaderboard);
+            document.getElementById("bSoloBack").addEventListener("click", renderBLobbyV19);
+            return;
+          }
+          const q = qs[idx];
+          body.innerHTML = `<div class="space-y-3 battle-anim-card">
+            <div class="flex justify-between text-xs font-extrabold"><span class="text-amber-300">${escapeHtml(sub)} • Q${idx+1}/${qs.length}</span><span id="bsTimer" class="text-rose-300 font-mono">⏱ ${timeLeft}s</span></div>
+            <div class="p-4 rounded-2xl bg-slate-950/90 border border-white/15 text-sm font-bold text-white">${escapeHtml(q.q)}</div>
+            <div class="space-y-2">${q.o.map((o,i)=>`<button type="button" data-sa="${i}" class="w-full text-left px-4 py-3 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-bold text-white cursor-pointer">${i+1}. ${escapeHtml(o)}</button>`).join("")}</div>
+          </div>`;
+          body.querySelectorAll("[data-sa]").forEach((b) => b.addEventListener("click", () => {
+            if (Number(b.dataset.sa) === q.a) { sc++; showToast("Correct! +20 XP ⚡", "success"); }
+            else showToast(`Wrong! Answer: ${q.o[q.a]}`, "error");
+            idx++; draw();
+          }));
+        }
+        draw();
+        v19BTimer = setInterval(() => { timeLeft--; const t = document.getElementById("bsTimer"); if (t) t.textContent = `⏱ ${timeLeft}s`; if (timeLeft <= 0) draw(); }, 1000);
+      }
+
+      // -----------------------------------------------------------------------
+      // MODULE 3: WATCH TOGETHER v2 (ADMIN-VISIBLE LESSON PICKER + IN-APP
+      //           SYNCED YOUTUBE IFRAME API PLAYER + TRUE FULLSCREEN)
+      // -----------------------------------------------------------------------
+      let ytApiReadyPromise = null;
+      function loadYouTubeIframeApi() {
+        if (window.YT && window.YT.Player) return Promise.resolve();
+        if (ytApiReadyPromise) return ytApiReadyPromise;
+        ytApiReadyPromise = new Promise((resolve) => {
+          const prev = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => { if (prev) prev(); resolve(); };
+          const tag = document.createElement("script");
+          tag.src = "https://www.youtube.com/iframe_api";
+          document.head.appendChild(tag);
+        });
+        return ytApiReadyPromise;
+      }
+
+      function getYtIdAny(url) {
+        const s = String(url || "");
+        if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+        const m = s.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/);
+        return m ? m[1] : "";
+      }
+
+      function collectVisibleRecordings() {
+        const list = [];
+        try {
+          const batches = (appData && Array.isArray(appData.batches)) ? appData.batches : [];
+          batches.forEach((b) => {
+            if (!b || b.hidden) return;
+            (b.classes || []).forEach((cls) => {
+              if (!cls || cls.hidden) return;
+              (cls.units || []).forEach((u) => {
+                if (!u || u.hidden) return;
+                (u.lessons || []).forEach((l) => {
+                  if (!l || l.hidden) return;
+                  const ytId = getYtIdAny(l.url || l.videoUrl || l.youtubeUrl || l.link || l.videoId || "");
+                  if (ytId) {
+                    list.push({
+                      id: l.id || ytId,
+                      title: l.title || l.name || "Recording",
+                      cat: `${b.title || "A/L"} • ${cls.title || cls.name || "Class"} • ${u.title || u.name || "Unit"}`,
+                      ytId
+                    });
+                  }
+                });
+              });
+            });
+          });
+        } catch (_) {}
+        return list;
+      }
+
+      let wtRef = null;
+      let wtPlayer = null;
+      let wtIgnoreRemote = false;
+
+      function closeWtAll() {
+        if (wtRef) { try { wtRef.off(); } catch (_) {} wtRef = null; }
+        if (wtPlayer) { try { wtPlayer.destroy(); } catch (_) {} wtPlayer = null; }
+        const modal = document.getElementById("luminaWatchModal");
+        if (modal) modal.classList.add("hidden");
+        const fs = document.getElementById("watchPlayerFullscreenShell");
+        if (fs) fs.classList.remove("watch-true-fullscreen");
+      }
+
+      window.openLuminaWatchTogether = function () {
+        if (!currentStudent || !currentStudent.uid) {
+          showToast("Please sign in first to use Watch Together!", "info");
+          if (typeof openAuthGate === "function") openAuthGate("signup");
+          return;
+        }
+        closeWtAll();
+        document.getElementById("luminaWatchModal").classList.remove("hidden");
+        renderWtPicker();
+        setTimeout(() => { if (typeof window.showLuminaFeatureInfo === "function") window.showLuminaFeatureInfo("watch", true); }, 280);
+      };
+
+      const closeWtBtn = document.getElementById("closeLuminaWatchBtn");
+      if (closeWtBtn) closeWtBtn.addEventListener("click", closeWtAll);
+
+      function renderWtPicker(selectedLesson = null, searchQ = "") {
+        const body = document.getElementById("luminaWatchBody");
+        document.getElementById("watchRoomHeaderSub").textContent = "Pick a Theory/Revision recording & create a Room Code";
+        const allRecs = collectVisibleRecordings();
+        const q = searchQ.trim().toLowerCase();
+        const shown = q ? allRecs.filter((r) => r.title.toLowerCase().includes(q) || r.cat.toLowerCase().includes(q)) : allRecs;
+
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div class="p-3 rounded-2xl bg-slate-950/90 border border-emerald-400/25 flex gap-2">
+              <input id="wtJoinCodeIn" type="text" maxlength="10" placeholder="Join friend's Room Code..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs font-mono uppercase text-white" />
+              <button id="wtJoinBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black cursor-pointer">Join</button>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold text-sky-300">📚 Select Theory / Revision Recording (${allRecs.length})</div>
+              <input id="wtRecSearch" type="text" value="${escapeHtml(searchQ)}" placeholder="Search lesson or class..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs text-white" />
+              <div class="max-h-48 overflow-y-auto low-end-scroll space-y-1.5 pr-1">
+                ${shown.length === 0 ? `<div class="text-xs text-slate-400 py-4 text-center">No visible YouTube recordings found in Admin CMS.</div>` : shown.slice(0, 60).map((r) => {
+                  const sel = selectedLesson && selectedLesson.ytId === r.ytId && selectedLesson.title === r.title;
+                  return `<button type="button" data-wt-pick="${escapeHtml(r.ytId)}" data-wt-title="${escapeHtml(r.title)}"
+                    class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${sel ? "bg-sky-500/25 border-sky-400 text-white" : "bg-slate-950/70 border-white/10 text-slate-200 hover:bg-white/5"}">
+                    <div class="text-xs font-extrabold truncate">▶ ${escapeHtml(r.title)}</div>
+                    <div class="text-[10px] text-slate-400 truncate">${escapeHtml(r.cat)}</div>
+                  </button>`;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-sky-400/30 space-y-2">
+              <div class="text-xs font-bold text-slate-200">${selectedLesson ? `Selected: <span class="text-sky-300">${escapeHtml(selectedLesson.title)}</span>` : "Select a recording above first"}</div>
+              <div class="flex gap-2">
+                <input id="wtCustomCodeIn" type="text" maxlength="10" placeholder="Custom Room Code (e.g. BIO26)" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs font-mono uppercase text-white" />
+                <button id="wtNextCreateBtn" type="button" ${selectedLesson ? "" : "disabled"} class="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-black cursor-pointer disabled:opacity-40">Next →</button>
+              </div>
+            </div>
+          </div>`;
+
+        document.getElementById("wtRecSearch").addEventListener("input", (e) => {
+          renderWtPicker(selectedLesson, e.target.value);
+          const el = document.getElementById("wtRecSearch");
+          if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        });
+        body.querySelectorAll("[data-wt-pick]").forEach((btn) => {
+          btn.addEventListener("click", () => renderWtPicker({ ytId: btn.dataset.wtPick, title: btn.dataset.wtTitle }, searchQ));
+        });
+        document.getElementById("wtJoinBtn").addEventListener("click", async () => {
+          const code = document.getElementById("wtJoinCodeIn").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+          if (!code || !fbDb) return showToast("Enter a valid Room Code!", "info");
+          const snap = await fbDb.ref("watchRooms/" + code).once("value");
+          if (!snap.exists()) return showToast("Watch room not found!", "error");
+          await fbDb.ref(`watchRooms/${code}/viewers/${currentStudent.uid}`).set(currentStudent.name || "Friend");
+          await fbDb.ref("watchRooms/" + code).update({ started: true, updatedAt: Date.now() });
+          openWtSyncedRoom(code);
+        });
+        document.getElementById("wtNextCreateBtn").addEventListener("click", async () => {
+          if (!selectedLesson || !fbDb) return;
+          const raw = document.getElementById("wtCustomCodeIn").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+          const code = raw || Math.random().toString(36).substring(2, 6).toUpperCase();
+          await fbDb.ref("watchRooms/" + code).set({
+            ytId: selectedLesson.ytId,
+            title: selectedLesson.title,
+            hostUid: currentStudent.uid,
+            started: false,
+            state: "paused",
+            timestamp: 0,
+            viewers: { [currentStudent.uid]: currentStudent.name || "Host" },
+            updatedAt: Date.now()
+          });
+          openWtSyncedRoom(code);
+        });
+      }
+
+      function openWtSyncedRoom(code) {
+        if (wtRef) { try { wtRef.off(); } catch (_) {} wtRef = null; }
+        wtRef = fbDb.ref("watchRooms/" + code);
+        let playerCreatedFor = "";
+
+        wtRef.on("value", async (snap) => {
+          const d = snap.val();
+          if (!d) return;
+          const body = document.getElementById("luminaWatchBody");
+          const viewersArr = Object.values(d.viewers || {});
+          document.getElementById("watchRoomHeaderSub").textContent = `Room: ${code} • ${viewersArr.length} watching`;
+
+          // WAITING LOBBY SCREEN
+          if (!d.started) {
+            body.innerHTML = `
+              <div class="text-center py-8 space-y-4 battle-anim-card">
+                <div class="w-14 h-14 mx-auto rounded-full bg-sky-500/20 border-2 border-sky-400 flex items-center justify-center text-2xl battle-turn-pulse">🎬</div>
+                <div class="text-sm font-black text-white">${escapeHtml(d.title || "Recording")}</div>
+                <div class="text-4xl font-black font-mono tracking-widest text-sky-300">${escapeHtml(code)}</div>
+                <div class="text-xs text-slate-300">Waiting for your friend to join using code <b>${escapeHtml(code)}</b>...</div>
+                <div class="flex justify-center gap-2 pt-2">
+                  <button id="wtCopyCodeBtn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-black cursor-pointer">📋 Copy Code</button>
+                  <button id="wtStartNowBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black cursor-pointer">▶ Start Watching</button>
+                </div>
+              </div>`;
+            document.getElementById("wtCopyCodeBtn").addEventListener("click", () => {
+              navigator.clipboard?.writeText(code).catch(() => {});
+              showToast("Room code copied!", "success");
+            });
+            document.getElementById("wtStartNowBtn").addEventListener("click", () => {
+              fbDb.ref("watchRooms/" + code).update({ started: true, state: "playing", updatedAt: Date.now() });
+            });
+            return;
+          }
+
+          // IN-APP SYNCED YOUTUBE PLAYER (NEVER REDIRECTS!)
+          if (playerCreatedFor !== code) {
+            playerCreatedFor = code;
+            body.innerHTML = `
+              <div id="watchPlayerFullscreenShell" class="rounded-2xl overflow-hidden bg-black border border-white/15 relative">
+                <div id="watchYtPlayerWrap" class="aspect-video w-full bg-black">
+                  <div id="watchYtApiTarget" class="w-full h-full"></div>
+                </div>
+                <div id="watchPlayerControlsBar" class="p-2.5 bg-slate-950/95 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-1.5">
+                    <button id="wtCtrlPlayPause" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black cursor-pointer">▶/⏸</button>
+                    <button id="wtCtrlBack10" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 text-white font-bold cursor-pointer">-10s</button>
+                    <button id="wtCtrlFwd10" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 text-white font-bold cursor-pointer">+10s</button>
+                  </div>
+                  <button id="wtCtrlFullscreen" type="button" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-black cursor-pointer">⛶ Fullscreen</button>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-slate-950/90 border border-white/10 p-3 space-y-2">
+                <div class="text-[11px] font-extrabold text-slate-400">💬 Live Sync Chat (${viewersArr.length} online)</div>
+                <div id="wtChatBox" class="max-h-28 overflow-y-auto low-end-scroll space-y-1 text-xs"></div>
+                <div class="flex gap-2">
+                  <input id="wtChatIn" type="text" placeholder="Message room..." class="flex-1 px-3 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-xs text-white" />
+                  <button id="wtChatSend" type="button" class="px-3.5 py-1.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-black cursor-pointer">Send</button>
+                </div>
+              </div>`;
+
+            // Controls wiring
+            document.getElementById("wtCtrlPlayPause").addEventListener("click", () => {
+              if (!wtPlayer || typeof wtPlayer.getPlayerState !== "function") return;
+              const isPlaying = wtPlayer.getPlayerState() === YT.PlayerState.PLAYING;
+              const curT = Math.floor(wtPlayer.getCurrentTime() || 0);
+              fbDb.ref("watchRooms/" + code).update({ state: isPlaying ? "paused" : "playing", timestamp: curT, updatedAt: Date.now() });
+            });
+            document.getElementById("wtCtrlBack10").addEventListener("click", () => {
+              if (!wtPlayer) return;
+              const curT = Math.max(0, Math.floor((wtPlayer.getCurrentTime() || 0) - 10));
+              fbDb.ref("watchRooms/" + code).update({ timestamp: curT, updatedAt: Date.now() });
+            });
+            document.getElementById("wtCtrlFwd10").addEventListener("click", () => {
+              if (!wtPlayer) return;
+              const curT = Math.floor((wtPlayer.getCurrentTime() || 0) + 10);
+              fbDb.ref("watchRooms/" + code).update({ timestamp: curT, updatedAt: Date.now() });
+            });
+            document.getElementById("wtCtrlFullscreen").addEventListener("click", () => {
+              const shell = document.getElementById("watchPlayerFullscreenShell");
+              const btn = document.getElementById("wtCtrlFullscreen");
+              if (!shell) return;
+              const entering = !shell.classList.contains("watch-true-fullscreen");
+              shell.classList.toggle("watch-true-fullscreen", entering);
+              btn.textContent = entering ? "✕ Exit Fullscreen" : "⛶ Fullscreen";
+              if (entering && shell.requestFullscreen) shell.requestFullscreen().catch(() => {});
+              else if (!entering && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+            });
+            const sendWtChat = async () => {
+              const inp = document.getElementById("wtChatIn");
+              const txt = inp.value.trim();
+              if (!txt) return;
+              inp.value = "";
+              await fbDb.ref(`watchRooms/${code}/chat`).push({ name: currentStudent.name || "Student", text: txt, ts: Date.now() });
+            };
+            document.getElementById("wtChatSend").addEventListener("click", sendWtChat);
+            document.getElementById("wtChatIn").addEventListener("keydown", (e) => { if (e.key === "Enter") sendWtChat(); });
+
+            await loadYouTubeIframeApi();
+            wtPlayer = new YT.Player("watchYtApiTarget", {
+              videoId: d.ytId,
+              playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 0, start: Number(d.timestamp || 0) },
+              events: {
+                onReady: (ev) => {
+                  if (d.state === "playing") ev.target.playVideo();
+                },
+                onStateChange: (ev) => {
+                  if (wtIgnoreRemote) return;
+                  const curT = Math.floor(ev.target.getCurrentTime() || 0);
+                  if (ev.data === YT.PlayerState.PLAYING) {
+                    fbDb.ref("watchRooms/" + code).update({ state: "playing", timestamp: curT, updatedAt: Date.now() });
+                  } else if (ev.data === YT.PlayerState.PAUSED) {
+                    fbDb.ref("watchRooms/" + code).update({ state: "paused", timestamp: curT, updatedAt: Date.now() });
+                  }
+                }
+              }
+            });
+          } else if (wtPlayer && typeof wtPlayer.getCurrentTime === "function") {
+            // Sync remote Pause / Resume / Seek across all users!
+            wtIgnoreRemote = true;
+            const targetT = Number(d.timestamp || 0);
+            if (Math.abs((wtPlayer.getCurrentTime() || 0) - targetT) > 3) {
+              wtPlayer.seekTo(targetT, true);
+            }
+            if (d.state === "playing" && wtPlayer.getPlayerState() !== YT.PlayerState.PLAYING) wtPlayer.playVideo();
+            else if (d.state === "paused" && wtPlayer.getPlayerState() === YT.PlayerState.PLAYING) wtPlayer.pauseVideo();
+            setTimeout(() => { wtIgnoreRemote = false; }, 450);
+          }
+
+          const cb = document.getElementById("wtChatBox");
+          if (cb) {
+            const msgs = Object.values(d.chat || {}).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-25);
+            cb.innerHTML = msgs.length === 0 ? `<div class="text-slate-500">Say hi!</div>` : msgs.map((m) => `<div><b class="text-sky-300">${escapeHtml(m.name)}:</b> <span class="text-slate-200">${escapeHtml(m.text)}</span></div>`).join("");
+            cb.scrollTop = cb.scrollHeight;
+          }
+        });
+      }
+
+      // Auto-open Anonymous Box when URL contains ?anon=<uid>
+      setTimeout(() => {
+        try {
+          const anonUid = new URLSearchParams(window.location.search).get("anon");
+          if (anonUid) window.openLuminaAnonBox("send", anonUid);
+        } catch (_) {}
+      }, 900);
     })();
 
         loadLocalData();
