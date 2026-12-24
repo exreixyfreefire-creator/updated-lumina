@@ -807,6 +807,40 @@
       border-radius: 0 !important;
       border: none !important;
     }
+    /* iPhone / Portrait Phone Auto-Rotate to Landscape on Fullscreen! */
+    @media (orientation: portrait) {
+      #luminaPlayerV1Modal.lp-true-fs {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        width: 100dvh !important;
+        height: 100vw !important;
+        transform: translate(-50%, -50%) rotate(90deg) !important;
+        transform-origin: center center !important;
+      }
+      #luminaPlayerV1Modal.lp-true-fs #lpStageWrap {
+        width: 100dvh !important;
+        height: 100vw !important;
+      }
+    }
+    #lpControlsOverlay {
+      position: relative !important;
+      background: #020617 !important;
+      border-top: 1px solid rgba(255,255,255,0.1) !important;
+    }
+    #lpStageWrap {
+      display: flex !important;
+      flex-direction: column !important;
+      aspect-ratio: auto !important;
+      max-height: none !important;
+    }
+    #lpYtAspectBox {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      flex: 1 1 auto;
+    }
     #lpStageWrap {
       position: relative;
       width: 100%;
@@ -2264,13 +2298,14 @@
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <span id="lpSyncBadge" class="hidden px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-[10px] font-black text-sky-300">● SYNC</span>
+        <a id="lpOpenYtFallback" href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-[10px] font-black text-rose-200">YouTube ↗</a>
         <button id="lpCloseBtn" type="button" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-500/30 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
       </div>
     </div>
 
     <!-- Video Stage -->
-    <div id="lpStageWrap" class="mx-auto flex items-center justify-center">
-      <div id="lpYtTarget" class="w-full h-full"></div>
+    <div id="lpStageWrap" class="mx-auto w-full flex flex-col">
+      <div id="lpYtAspectBox"><div id="lpYtTarget" class="w-full h-full"></div></div>
 
       <!-- Bottom Custom Controls Bar -->
       <div id="lpControlsOverlay" class="absolute inset-x-0 bottom-0 p-3 space-y-2 z-20">
@@ -15513,14 +15548,9 @@
         if (lpRoomRef) { try { lpRoomRef.off(); } catch (_) {} lpRoomRef = null; }
         lpRoomCode = null;
         if (lpPlayer) { try { lpPlayer.destroy(); } catch (_) {} lpPlayer = null; }
-        const targetWrap = document.getElementById("lpStageWrap");
-        if (targetWrap) {
-          const old = document.getElementById("lpYtTarget");
-          if (old) old.remove();
-          const fresh = document.createElement("div");
-          fresh.id = "lpYtTarget";
-          fresh.className = "w-full h-full";
-          targetWrap.insertBefore(fresh, document.getElementById("lpControlsOverlay"));
+        const aspectBox = document.getElementById("lpYtAspectBox");
+        if (aspectBox) {
+          aspectBox.innerHTML = '<div id="lpYtTarget" class="w-full h-full"></div>';
         }
       }
 
@@ -15558,13 +15588,17 @@
         document.body.style.overflow = "hidden";
 
         await ensureYtApi();
+        const ytFb = document.getElementById("lpOpenYtFallback");
+        if (ytFb) ytFb.href = `https://www.youtube.com/watch?v=${encodeURIComponent(cleanId)}`;
         lpPlayer = new YT.Player("lpYtTarget", {
+          host: "https://www.youtube-nocookie.com",
           videoId: cleanId,
           playerVars: {
             playsinline: 1,
             rel: 0,
             modestbranding: 1,
-            controls: 0,
+            controls: 1,
+            origin: window.location.origin,
             iv_load_policy: 3,
             cc_load_policy: 0,
             start: Math.max(0, Math.floor(Number(startAt || 0)))
@@ -15699,14 +15733,27 @@
         lpPlayer.seekTo(t, true);
         if (lpRoomCode && fbDb) fbDb.ref("watchRooms/" + lpRoomCode).update({ timestamp: Math.floor(t), updatedAt: Date.now() }).catch(() => {});
       });
-      document.getElementById("lpFullscreenBtn").addEventListener("click", () => {
+      document.getElementById("lpFullscreenBtn").addEventListener("click", async () => {
         const modal = document.getElementById("luminaPlayerV1Modal");
         const btn = document.getElementById("lpFullscreenBtn");
         const entering = !modal.classList.contains("lp-true-fs");
         modal.classList.toggle("lp-true-fs", entering);
         btn.textContent = entering ? "✕ Exit" : "⛶ Full";
-        if (entering && modal.requestFullscreen) modal.requestFullscreen().catch(() => {});
-        else if (!entering && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        try {
+          if (entering) {
+            if (modal.requestFullscreen) await modal.requestFullscreen().catch(() => {});
+            if (screen.orientation && screen.orientation.lock) {
+              await screen.orientation.lock("landscape").catch(() => {});
+            }
+          } else {
+            if (screen.orientation && screen.orientation.unlock) {
+              try { screen.orientation.unlock(); } catch (_) {}
+            }
+            if (document.fullscreenElement && document.exitFullscreen) {
+              await document.exitFullscreen().catch(() => {});
+            }
+          }
+        } catch (_) {}
       });
       document.getElementById("lpCopyRoomCodeBtn").addEventListener("click", () => {
         if (lpRoomCode) { navigator.clipboard?.writeText(lpRoomCode).catch(() => {}); showToast(`Room code ${lpRoomCode} copied!`, "success"); }
@@ -15854,9 +15901,13 @@
           if (!fbDb) return showToast("Firebase not connected. Check internet!", "error");
           btn.disabled = true; btn.textContent = "Joining...";
           try {
-            const snap = await fbDb.ref("watchRooms/" + code).once("value");
+            const snap = await Promise.race([
+              fbDb.ref("watchRooms/" + code).once("value"),
+              new Promise((_, rej) => setTimeout(() => rej(new Error("Firebase timeout — check internet or rules")), 6000))
+            ]);
             if (!snap.exists()) {
               showToast(`Room "${code}" not found! Check the code.`, "error");
+              alert(`Room "${code}" not found! Make sure host clicked Next → first.`);
               btn.disabled = false; btn.textContent = "Join";
               return;
             }
@@ -15880,7 +15931,7 @@
           if (!fbDb) return showToast("Firebase not connected. Check internet!", "error");
           btn.disabled = true; btn.textContent = "Creating...";
           try {
-            await fbDb.ref("watchRooms/" + code).set({
+            const payload = {
               ytId: wtV20Selected.ytId,
               title: wtV20Selected.title,
               hostUid: currentStudent.uid,
@@ -15889,10 +15940,16 @@
               timestamp: 0,
               viewers: { [currentStudent.uid]: currentStudent.name || "Host" },
               updatedAt: Date.now()
-            });
+            };
+            await Promise.race([
+              fbDb.ref("watchRooms/" + code).set(payload),
+              new Promise((_, rej) => setTimeout(() => rej(new Error("Firebase timeout — check internet or rules")), 6000))
+            ]);
             showWtLobbyV20(code, wtV20Selected);
           } catch (err) {
-            showToast("Could not create room: " + (err?.message || "Firebase rules error"), "error");
+            const msg = (err && err.message) ? err.message : "Firebase rules blocked watchRooms";
+            if (typeof showToast === "function") showToast("Room error: " + msg, "error");
+            alert("Watch Room Error:\n" + msg);
             btn.disabled = false; btn.textContent = "Next →";
           }
         }
