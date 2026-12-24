@@ -545,12 +545,213 @@
     .t2048-1024 { background: linear-gradient(135deg,#8b5cf6,#ec4899); color: #ffffff; }
     .t2048-2048 { background: linear-gradient(135deg,#f59e0b,#ef4444); color: #ffffff; box-shadow: 0 0 18px rgba(245,158,11,0.6); }
 
+  
+    /* === LUMINA v18: LIGHT MODE CHAT FIX (KEEP CHAT DARK-GLASS & CRISP WHITE TEXT) === */
+    html[data-theme="light"] #msChatOverlay .text-white,
+    html[data-theme="light"] #luminaAnonModal .text-white,
+    html[data-theme="light"] #luminaBattleModal .text-white,
+    html[data-theme="light"] #luminaArcadeModal .text-white,
+    html[data-theme="light"] #luminaWatchModal .text-white,
+    html[data-theme="light"] #luminaLibraryModal .text-white,
+    html[data-theme="light"] #luminaNoteModal .text-white,
+    html[data-theme="light"] #luminaInfoPopupModal .text-white,
+    html[data-theme="light"] #luminaChatToolsModal .text-white,
+    html[data-theme="light"] #msContactInfoModal .text-white,
+    html[data-theme="light"] #msContactEditModal .text-white,
+    html[data-theme="light"] #msSettingsSubModal .text-white,
+    html[data-theme="light"] #msChatPeekModal .text-white,
+    html[data-theme="light"] #msInstallGuideModal .text-white,
+    html[data-theme="light"] #msNotifGuideModal .text-white,
+    html[data-theme="light"] #whatsappGroupPopupModal .text-white,
+    html[data-theme="light"] #luminaSplashLoader .text-white {
+      color: #f8fafc !important;
+    }
+    html[data-theme="light"] #msChatOverlay .text-slate-100,
+    html[data-theme="light"] #msChatOverlay .text-slate-200,
+    html[data-theme="light"] #luminaChatToolsModal .text-slate-200,
+    html[data-theme="light"] #luminaBattleModal .text-slate-200,
+    html[data-theme="light"] #luminaAnonModal .text-slate-200,
+    html[data-theme="light"] #luminaWatchModal .text-slate-200,
+    html[data-theme="light"] #luminaLibraryModal .text-slate-200,
+    html[data-theme="light"] #luminaArcadeModal .text-slate-200,
+    html[data-theme="light"] #luminaInfoPopupModal .text-slate-200,
+    html[data-theme="light"] #msContactInfoModal .text-slate-200 {
+      color: #e2e8f0 !important;
+    }
+    html[data-theme="light"] #msChatOverlay .text-slate-300,
+    html[data-theme="light"] #luminaChatToolsModal .text-slate-300,
+    html[data-theme="light"] #luminaBattleModal .text-slate-300,
+    html[data-theme="light"] #luminaAnonModal .text-slate-300,
+    html[data-theme="light"] #luminaWatchModal .text-slate-300,
+    html[data-theme="light"] #luminaLibraryModal .text-slate-300,
+    html[data-theme="light"] #luminaInfoPopupModal .text-slate-300,
+    html[data-theme="light"] #msContactInfoModal .text-slate-300 {
+      color: #cbd5e1 !important;
+    }
+    html[data-theme="light"] #msChatOverlay .text-slate-400,
+    html[data-theme="light"] #luminaChatToolsModal .text-slate-400,
+    html[data-theme="light"] #luminaBattleModal .text-slate-400,
+    html[data-theme="light"] #luminaAnonModal .text-slate-400,
+    html[data-theme="light"] #luminaInfoPopupModal .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    html[data-theme="light"] #msChatOverlay .text-emerald-300,
+    html[data-theme="light"] #luminaLibraryModal .text-emerald-300,
+    html[data-theme="light"] #luminaInfoPopupModal .text-emerald-300 {
+      color: #6ee7b7 !important;
+    }
+    html[data-theme="light"] #msChatOverlay .text-sky-300,
+    html[data-theme="light"] #luminaWatchModal .text-sky-300,
+    html[data-theme="light"] #luminaInfoPopupModal .text-sky-300 {
+      color: #7dd3fc !important;
+    }
+    html[data-theme="light"] #msChatOverlay .text-amber-300,
+    html[data-theme="light"] #luminaBattleModal .text-amber-300 {
+      color: #fcd34d !important;
+    }
+    html[data-theme="light"] #msChatOverlay .bg-slate-900,
+    html[data-theme="light"] #msChatOverlay .bg-slate-900\/90,
+    html[data-theme="light"] #luminaBattleModal .bg-slate-900,
+    html[data-theme="light"] #luminaAnonModal .bg-slate-900,
+    html[data-theme="light"] #luminaWatchModal .bg-slate-900,
+    html[data-theme="light"] #luminaLibraryModal .bg-slate-900,
+    html[data-theme="light"] #luminaArcadeModal .bg-slate-900,
+    html[data-theme="light"] #luminaChatToolsModal .bg-slate-900 {
+      background-color: rgba(15, 23, 42, 0.92) !important;
+    }
+    html[data-theme="light"] #msChatOverlay .bg-slate-950,
+    html[data-theme="light"] #msChatOverlay .bg-slate-950\/65,
+    html[data-theme="light"] #msChatOverlay .bg-slate-950\/80,
+    html[data-theme="light"] #luminaBattleModal .bg-slate-950,
+    html[data-theme="light"] #luminaWatchModal .bg-slate-950,
+    html[data-theme="light"] #luminaLibraryModal .bg-slate-950,
+    html[data-theme="light"] #luminaArcadeModal .bg-slate-950 {
+      background-color: rgba(2, 6, 23, 0.88) !important;
+    }
+    html[data-theme="light"] #msChatOverlay .text-slate-950,
+    html[data-theme="light"] #luminaBattleModal .text-slate-950,
+    html[data-theme="light"] #luminaAnonModal .text-slate-950,
+    html[data-theme="light"] #luminaWatchModal .text-slate-950,
+    html[data-theme="light"] #luminaLibraryModal .text-slate-950,
+    html[data-theme="light"] #luminaArcadeModal .text-slate-950,
+    html[data-theme="light"] #luminaInfoPopupModal .text-slate-950 {
+      color: #020617 !important;
+    }
+    html[data-theme="light"] #msChatSearchInput {
+      color: #f8fafc !important;
+      background-color: rgba(2, 6, 23, 0.72) !important;
+    }
+    html[data-theme="light"] #msChatSearchInput::placeholder {
+      color: #94a3b8 !important;
+    }
+
+    /* === LUMINA v18: STARTUP SPLASH LOADER ANIMATION === */
+    #luminaSplashLoader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 30% 20%, rgba(16,185,129,0.18), transparent 45%),
+                  radial-gradient(circle at 75% 80%, rgba(14,165,233,0.18), transparent 45%),
+                  #020617;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      transition: opacity 0.48s cubic-bezier(.22,1,.36,1), visibility 0.48s ease;
+    }
+    #luminaSplashLoader.splash-hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @keyframes luminaSplashSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes luminaSplashPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 18px rgba(16,185,129,0.55)); }
+      50% { transform: scale(1.07); filter: drop-shadow(0 0 34px rgba(56,189,248,0.75)); }
+    }
+    @keyframes luminaSplashBar {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    .splash-ring-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .splash-ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: conic-gradient(from 0deg, #10b981, #38bdf8, #a855f7, #facc15, #10b981);
+      animation: luminaSplashSpin 2.2s linear infinite;
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
+      mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
+    }
+    .splash-logo-core {
+      width: 78px;
+      height: 78px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(255,255,255,0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: luminaSplashPulse 2s ease-in-out infinite;
+    }
+    .splash-progress-track {
+      width: 170px;
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,0.1);
+      overflow: hidden;
+      position: relative;
+    }
+    .splash-progress-bar {
+      width: 45%;
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #10b981, #38bdf8, #a855f7);
+      animation: luminaSplashBar 1.15s ease-in-out infinite;
+    }
+
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cookie&family=Courgette&family=DM+Sans:wght@400;600;700&family=Dancing+Script:wght@600&family=Great+Vibes&family=Inter:wght@400;600;700&family=Kaushan+Script&family=Lato:wght@400;700&family=Lobster&family=Montserrat:wght@400;600;700&family=Nunito:wght@400;600;700&family=Outfit:wght@400;600;700&family=Pacifico&family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600;700&family=Roboto:wght@400;500;700&family=Sacramento&family=Satisfy&display=swap" rel="stylesheet" />
 </head>
 <body class="antialiased selection:bg-sky-400 selection:text-slate-950">
+  <!-- LUMINA v18: LIQUID-GLASS STARTUP LOADING ANIMATION -->
+  <div id="luminaSplashLoader" aria-label="Loading Lumina">
+    <div class="splash-ring-wrap">
+      <div class="splash-ring-outer"></div>
+      <div class="splash-logo-core">
+        <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
+          <defs>
+            <linearGradient id="luminaSpGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#34d399"/>
+              <stop offset="50%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#c084fc"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 6L38.5 25.5L58 32L38.5 38.5L32 58L25.5 38.5L6 32L25.5 25.5L32 6Z" stroke="url(#luminaSpGrad)" stroke-width="3.6" fill="rgba(52,211,153,0.12)" stroke-linejoin="round"/>
+          <circle cx="32" cy="32" r="5" fill="#facc15"/>
+        </svg>
+      </div>
+    </div>
+    <div class="text-center space-y-1">
+      <div class="lumina-brand-font text-2xl font-bold tracking-wider" style="background:linear-gradient(90deg,#34d399,#38bdf8,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent;">Lumina</div>
+      <div class="text-[11px] font-semibold tracking-widest uppercase text-slate-400">Study With Us &bull; Connecting</div>
+    </div>
+    <div class="splash-progress-track"><div class="splash-progress-bar"></div></div>
+  </div>
+
 
   <!-- CHRISTMAS SNOWFALL CANVAS -->
   <canvas id="snowCanvas"></canvas>
@@ -842,6 +1043,15 @@
           <div id="msNotesRowWrap" class="px-3 pt-1 pb-2 border-b border-white/5">
             <div id="msNotesRow" class="flex items-end gap-3 overflow-x-auto no-scrollbar pt-6 pb-1"></div>
           </div>
+          <div id="msChatVaultBar" class="px-3 pb-1.5 flex items-center gap-2">
+            <button id="msOpenArchivedBtn" type="button" class="flex-1 py-1.5 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-300 flex items-center justify-between cursor-pointer">
+              <span>📦 Archived</span><span id="msArchivedCountBadge" class="px-1.5 py-0.5 rounded-full bg-white/10 text-[10px]">0</span>
+            </button>
+            <button id="msOpenLockedBtn" type="button" class="flex-1 py-1.5 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-300 flex items-center justify-between cursor-pointer">
+              <span>🔒 Locked</span><span id="msLockedCountBadge" class="px-1.5 py-0.5 rounded-full bg-white/10 text-[10px]">0</span>
+            </button>
+            <button id="msOpenStarredBtn" type="button" title="Starred Messages" class="py-1.5 px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-[11px] font-bold text-amber-300 cursor-pointer">⭐</button>
+          </div>
           <div id="msChatList" class="flex-1 overflow-y-auto ms-chat-scroll px-2 pb-24 space-y-1"></div>
         </div>
 
@@ -944,7 +1154,9 @@
               class="w-9 h-9 rounded-full bg-white/10 hover:bg-emerald-500/25 border border-white/10 hover:border-emerald-400/40 text-sm flex items-center justify-center transition cursor-pointer">🎮</button>
             <button id="msChatWatchBtn" type="button" title="Watch Together Room"
               class="w-9 h-9 rounded-full bg-white/10 hover:bg-sky-500/25 border border-white/10 hover:border-sky-400/40 text-sm flex items-center justify-center transition cursor-pointer">🎬</button>
-            <button id="msChatBattleBtn" type="button" title="1v1 A/L MCQ Battle"
+            <button id="msChatToolsBtn" type="button" title="Chat Tools (Starred, Poll, Disappearing, Lock, Archive, Search)"
+              class="w-9 h-9 rounded-full bg-white/10 hover:bg-fuchsia-500/25 border border-white/10 hover:border-fuchsia-400/40 text-sm flex items-center justify-center transition cursor-pointer">🧰</button>
+            <button id="msChatBattleBtn" type="button" title="1v1 A/L MCQ Battle" 
               class="w-9 h-9 rounded-full bg-white/10 hover:bg-amber-500/25 border border-white/10 hover:border-amber-400/40 text-sm flex items-center justify-center transition cursor-pointer">⚔️</button>
           </div>
           <div class="hidden items-center gap-1.5">
@@ -1865,6 +2077,59 @@
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
 
   
+  
+  <!-- ==================== LUMINA v18 MODALS ==================== -->
+
+  <!-- A. Bilingual (Sinhala + English) Feature Info Popup -->
+  <div id="luminaInfoPopupModal" class="hidden fixed inset-0 z-[160] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-slate-900/95 border border-emerald-400/35 shadow-2xl overflow-hidden text-white">
+      <div class="px-5 py-4 bg-gradient-to-r from-emerald-600/30 via-sky-600/25 to-purple-600/30 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="infoPopupIcon" class="w-9 h-9 rounded-2xl bg-emerald-500/25 border border-emerald-400/40 flex items-center justify-center text-lg shrink-0">ℹ️</span>
+          <h3 id="infoPopupTitle" class="text-sm sm:text-base font-black text-white truncate">How It Works</h3>
+        </div>
+        <button id="closeInfoPopupBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/25 space-y-1.5">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">🇱🇰 සිංහලෙන්</div>
+          <div id="infoPopupSi" class="text-slate-100 font-medium space-y-1"></div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/25 space-y-1.5">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">🇬🇧 In English</div>
+          <div id="infoPopupEn" class="text-slate-200 space-y-1"></div>
+        </div>
+        <label class="flex items-center gap-2 text-[11px] font-bold text-slate-300 cursor-pointer pt-1">
+          <input id="infoPopupDontShowChk" type="checkbox" class="w-4 h-4 accent-emerald-400 rounded" />
+          <span>Don't show automatically again / නැවත ස්වයංක්‍රීයව පෙන්වන්න එපා</span>
+        </label>
+        <button id="infoPopupOkBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 text-slate-950 font-black text-xs cursor-pointer">Got It! / තේරුණා ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- B. Lumina Chat Tools Modal (Starred, Disappearing, Polls, Lock, Archive, Search & Gallery) -->
+  <div id="luminaChatToolsModal" class="hidden fixed inset-0 z-[130] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-lg max-h-[90vh] flex flex-col rounded-3xl bg-slate-900/95 border border-fuchsia-400/30 shadow-2xl overflow-hidden text-white">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-slate-800 via-fuchsia-900/40 to-slate-900 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🧰</span>
+          <h3 id="chatToolsTitle" class="text-base font-black text-white">Chat Tools</h3>
+        </div>
+        <button id="closeChatToolsBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="px-3 pt-3 flex gap-1.5 overflow-x-auto no-scrollbar border-b border-white/10 pb-2.5">
+        <button type="button" data-ct-tab="search" class="ct-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-emerald-500 text-slate-950 shrink-0 cursor-pointer">🔍 Search &amp; Media</button>
+        <button type="button" data-ct-tab="polls" class="ct-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-slate-200 shrink-0 cursor-pointer">📊 Polls</button>
+        <button type="button" data-ct-tab="starred" class="ct-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-slate-200 shrink-0 cursor-pointer">⭐ Starred</button>
+        <button type="button" data-ct-tab="privacy" class="ct-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-slate-200 shrink-0 cursor-pointer">⏱️ Lock &amp; Timer</button>
+        <button type="button" data-ct-tab="archived" class="ct-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-slate-200 shrink-0 cursor-pointer">📦 Archived</button>
+        <button type="button" data-ct-tab="locked" class="ct-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/10 text-slate-200 shrink-0 cursor-pointer">🔒 Locked</button>
+      </div>
+      <div id="luminaChatToolsBody" class="flex-1 overflow-y-auto ms-chat-scroll p-4 space-y-3"></div>
+    </div>
+  </div>
+
   <!-- ==================== LUMINA v17 NEXT-GEN MODALS ==================== -->
 
   <!-- 1. Floating 24h Note Composer / Viewer Modal -->
@@ -1889,7 +2154,7 @@
             <p class="text-[11px] text-fuchsia-200/80">100% secret messages • Share answers to Status</p>
           </div>
         </div>
-        <button id="closeLuminaAnonBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 text-white font-bold cursor-pointer">✕</button>
+        <div class="flex items-center gap-1.5"><button type="button" data-feature-info="anon" title="How it works / විස්තර" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-bold cursor-pointer">ℹ️</button><button id="closeLuminaAnonBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 text-white font-bold cursor-pointer">✕</button></div>
       </div>
       <div class="px-4 pt-3 flex gap-2 border-b border-white/10 pb-3">
         <button type="button" data-anon-tab="inbox" class="anon-tab-btn flex-1 py-2 rounded-xl text-xs font-extrabold bg-fuchsia-500 text-slate-950 cursor-pointer">📥 My Inbox</button>
@@ -1910,7 +2175,7 @@
             <p id="battleRankBanner" class="text-[11px] text-amber-200/90 font-bold">Bronze Scholar • 0 XP</p>
           </div>
         </div>
-        <button id="closeLuminaBattleBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 text-white font-bold cursor-pointer">✕</button>
+        <div class="flex items-center gap-1.5"><button type="button" data-feature-info="battle" title="How it works / විස්තර" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-bold cursor-pointer">ℹ️</button><button id="closeLuminaBattleBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 text-white font-bold cursor-pointer">✕</button></div>
       </div>
       <div id="luminaBattleBody" class="flex-1 overflow-y-auto ms-chat-scroll p-4 space-y-4"></div>
     </div>
@@ -1924,7 +2189,7 @@
           <span class="text-xl">🎮</span>
           <h3 class="text-base font-black text-white">Lumina Arcade</h3>
         </div>
-        <button id="closeLuminaArcadeBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 text-white font-bold cursor-pointer">✕</button>
+        <div class="flex items-center gap-1.5"><button type="button" data-feature-info="arcade" title="How it works / විස්තර" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-bold cursor-pointer">ℹ️</button><button id="closeLuminaArcadeBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 text-white font-bold cursor-pointer">✕</button></div>
       </div>
       <div class="px-4 pt-3 flex gap-2">
         <button type="button" data-arcade-tab="ttt" class="arcade-tab-btn flex-1 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer">⭕ Tic-Tac-Toe</button>
@@ -1945,7 +2210,7 @@
             <p id="watchRoomHeaderSub" class="text-[11px] text-sky-200/80 truncate">Create or join a 4-letter synced room</p>
           </div>
         </div>
-        <button id="closeLuminaWatchBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 text-white font-bold cursor-pointer shrink-0">✕</button>
+        <div class="flex items-center gap-1.5 shrink-0"><button type="button" data-feature-info="watch" title="How it works / විස්තර" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-bold cursor-pointer">ℹ️</button><button id="closeLuminaWatchBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 text-white font-bold cursor-pointer">✕</button></div>
       </div>
       <div id="luminaWatchBody" class="flex-1 overflow-y-auto ms-chat-scroll p-4 space-y-3"></div>
     </div>
@@ -1962,7 +2227,7 @@
             <p id="libraryLiveSubtitle" class="text-[11px] text-emerald-300 font-bold">0 students studying live right now</p>
           </div>
         </div>
-        <button id="closeLuminaLibraryBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 text-white font-bold cursor-pointer">✕</button>
+        <div class="flex items-center gap-1.5"><button type="button" data-feature-info="library" title="How it works / විස්තර" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-bold cursor-pointer">ℹ️</button><button id="closeLuminaLibraryBtn" type="button" class="w-8 h-8 rounded-full bg-black/40 text-white font-bold cursor-pointer">✕</button></div>
       </div>
       <div id="luminaLibraryBody" class="flex-1 overflow-y-auto ms-chat-scroll p-4 space-y-4"></div>
     </div>
@@ -2952,7 +3217,7 @@
       let saved = null;
       try { saved = localStorage.getItem(THEME_STORAGE_KEY); } catch (e) {}
       const cfg = appData.siteConfig || createDefaultSiteConfig();
-      applyTheme(saved || cfg.defaultTheme || "dark");
+      applyTheme(saved || "dark");
     }
 
     function toggleTheme() {
@@ -6752,11 +7017,38 @@
 
     // Welcome Popup Close
     // WhatsApp Community Popup Modal (auto-opens on site load, dismissible via X or backdrop)
+    // ---- Lumina v18: Native APK/IPA & Standalone PWA Detector ----
+    function isLuminaNativeApp() {
+      try {
+        if (window.LUMINA_NATIVE_APP === true) return true;
+        if (window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) return true;
+        if (window.AndroidBridge || window.LuminaAndroid) return true;
+        if (window.webkit && window.webkit.messageHandlers && (window.webkit.messageHandlers.luminaNotif || window.webkit.messageHandlers.luminaApp)) return true;
+        const ua = navigator.userAgent || "";
+        if (/;\s*wv\)/i.test(ua) || /LuminaNativeApp/i.test(ua)) return true;
+        if (/iPhone|iPad|iPod/i.test(ua) && !/Safari/i.test(ua)) return true;
+      } catch (e) {}
+      return false;
+    }
+    function isLuminaStandalonePwa() {
+      try {
+        return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      } catch (e) { return false; }
+    }
+    function markLuminaPopupDone(key) {
+      try { localStorage.setItem(key, "1"); } catch (e) {}
+    }
+    function isLuminaPopupDone(key) {
+      try { return localStorage.getItem(key) === "1"; } catch (e) { return false; }
+    }
+
     function openWhatsAppGroupPopup() {
       if (isAdminLoggedIn) return;
-      try {
-        if (sessionStorage.getItem("mind_spark_wa_popup_closed") === "1") return;
-      } catch (e) {}
+      if (isLuminaPopupDone("lumina_wa_done_v1")) {
+        // Website only: continue chain only if install/notif not yet completed
+        if (!isLuminaNativeApp()) setTimeout(openInstallGuidePopup, 300);
+        return;
+      }
       const modal = document.getElementById("whatsappGroupPopupModal");
       if (!modal) return;
       modal.classList.remove("hidden");
@@ -6764,6 +7056,11 @@
     }
 
     function openInstallGuidePopup() {
+      // NEVER show Add to Home Screen popup in Native APK/IPA or if already installed/done!
+      if (isLuminaNativeApp() || isLuminaStandalonePwa() || isLuminaPopupDone("lumina_install_done_v1")) {
+        if (!isLuminaNativeApp()) setTimeout(openNotifGuidePopup, 260);
+        return;
+      }
       const m = document.getElementById("msInstallGuideModal");
       if (!m) return;
       const isIOS = /iPad|iPhone|iPod/i.test(navigator.userAgent);
@@ -6784,28 +7081,37 @@
       pAn.classList.toggle("hidden", isIp);
     }
     function closeInstallGuidePopup(openNotifAfter) {
+      markLuminaPopupDone("lumina_install_done_v1");
       const m = document.getElementById("msInstallGuideModal");
       if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
-      if (openNotifAfter) setTimeout(openNotifGuidePopup, 220);
+      if (openNotifAfter && !isLuminaNativeApp()) setTimeout(openNotifGuidePopup, 220);
     }
     function openNotifGuidePopup() {
+      // NEVER show Notification guide in Native APK/IPA or if already granted/done!
+      if (isLuminaNativeApp()) return;
+      if (isLuminaPopupDone("lumina_notif_done_v1")) return;
+      if ("Notification" in window && Notification.permission === "granted") {
+        markLuminaPopupDone("lumina_notif_done_v1");
+        return;
+      }
       const m = document.getElementById("msNotifGuideModal");
       if (!m) return;
       m.classList.remove("hidden");
       m.classList.add("flex");
     }
     function closeNotifGuidePopup() {
+      markLuminaPopupDone("lumina_notif_done_v1");
       const m = document.getElementById("msNotifGuideModal");
       if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
     }
 
     function closeWhatsAppGroupPopup() {
+      markLuminaPopupDone("lumina_wa_done_v1");
       const modal = document.getElementById("whatsappGroupPopupModal");
       if (!modal) return;
       modal.classList.add("hidden");
       modal.classList.remove("flex");
-      try { sessionStorage.setItem("mind_spark_wa_popup_closed", "1"); } catch (e) {}
-      setTimeout(openInstallGuidePopup, 220);
+      if (!isLuminaNativeApp()) setTimeout(openInstallGuidePopup, 220);
     }
 
     const closeWaBtn = document.getElementById("closeWaPopupBtn");
@@ -9139,13 +9445,40 @@
       m.classList.add("flex");
     }
     document.getElementById("msCloseContactEditBtn").addEventListener("click", () => document.getElementById("msContactEditModal").classList.add("hidden"));
+    function getLocalContactsKey() {
+      return "lumina_contacts_v1_" + ((currentStudent && currentStudent.uid) || "guest");
+    }
+    function loadLocalContactsFallback() {
+      try { return JSON.parse(localStorage.getItem(getLocalContactsKey()) || "{}"); } catch (_) { return {}; }
+    }
+    function saveLocalContactsFallback(obj) {
+      try { localStorage.setItem(getLocalContactsKey(), JSON.stringify(obj || {})); } catch (_) {}
+    }
+
     document.getElementById("msSaveContactEditBtn").addEventListener("click", async () => {
-      if (!editingContactUid || !fbDb || !currentStudent) return;
+      if (!editingContactUid || !currentStudent) {
+        showToast("Please sign in first to save contacts.", "error");
+        return;
+      }
       const cName = document.getElementById("msContactEditNameIn").value.trim() || "Student";
       const cPhone = document.getElementById("msContactEditPhoneIn").value.trim();
-      await fbDb.ref(`contacts/${currentStudent.uid}/${editingContactUid}`).set({ name: cName, phone: cPhone, addedAt: Date.now() });
+      const entry = { name: cName, phone: cPhone, addedAt: Date.now() };
+      // Save immediately in memory & localStorage so it ALWAYS works even if Firebase is slow/restricted
+      myContactsMap[editingContactUid] = entry;
+      const loc = loadLocalContactsFallback();
+      loc[editingContactUid] = entry;
+      saveLocalContactsFallback(loc);
+      let cloudOk = false;
+      if (fbDb) {
+        try {
+          await fbDb.ref(`contacts/${currentStudent.uid}/${editingContactUid}`).set(entry);
+          cloudOk = true;
+        } catch (err) {
+          console.warn("Firebase contact save warning:", err);
+        }
+      }
       document.getElementById("msContactEditModal").classList.add("hidden");
-      showToast("Contact saved!", "success");
+      showToast(cloudOk ? "Contact saved! ✅" : "Contact saved locally on this device! ✅", "success");
       renderChatList();
       renderLuminaContacts();
       openContactInfoModal(editingContactUid);
@@ -9491,17 +9824,22 @@
     function renderLuminaContacts() {
       const el = document.getElementById("luminaContactsList");
       if (!el || !currentStudent) return;
-      const uids = Object.keys(myContactsMap);
+      const merged = { ...loadLocalContactsFallback(), ...myContactsMap };
+      myContactsMap = merged;
+      const uids = Object.keys(merged);
       el.innerHTML = uids.length === 0
-        ? `<div class="p-6 text-center text-xs text-slate-400">No saved contacts yet. Open any chat and tap their name → Add to Contacts.</div>`
+        ? `<div class="p-6 text-center text-xs text-slate-400">No saved contacts yet. Tap <b>+ Find People</b> above or open any chat and tap their name → Add to Contacts.</div>`
         : uids.map((uid) => {
-          const u = allChatUsersMap[uid] || { name: myContactsMap[uid].name || "Student" };
+          const raw = allChatUsersMap[uid] || {};
+          const saved = merged[uid] || {};
+          const displayName = saved.name || raw.name || "Student";
+          const u = { ...raw, name: displayName };
           return `
             <button type="button" data-start-dm="${uid}" class="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-white/5 text-left transition cursor-pointer">
-              ${avatarHtml(u, (u.name || "S").slice(0, 2).toUpperCase())}
+              ${avatarHtml(u, (displayName || "S").slice(0, 2).toUpperCase())}
               <div class="min-w-0 flex-1">
-                <div class="text-sm font-extrabold text-white truncate">${escapeHtml(u.name || "Student")}</div>
-                <div class="text-[11px] text-emerald-300 truncate">@${escapeHtml(u.username || "student")}</div>
+                <div class="text-sm font-extrabold text-white truncate">${escapeHtml(displayName)}</div>
+                <div class="text-[11px] text-emerald-300 truncate">@${escapeHtml(raw.username || "student")}${saved.phone ? " • " + escapeHtml(saved.phone) : ""}</div>
               </div>
             </button>
           `;
@@ -13145,6 +13483,722 @@
       if (fbDb && currentStudent && currentStudent.uid) {
         window.bindLuminaV17RealtimeListeners(currentStudent);
       }
+    })();
+
+    
+    // =========================================================================
+    // LUMINA v18 ENGINE: SPLASH, BILINGUAL INFO POPUPS, 3-LANG MCQ, CHAT TOOLS
+    // =========================================================================
+    (function initLuminaV18() {
+      // ---- 1. Smooth Startup Splash Fade-Out ----
+      function hideSplashLoader() {
+        const sp = document.getElementById("luminaSplashLoader");
+        if (!sp || sp.dataset.hidden === "1") return;
+        sp.dataset.hidden = "1";
+        sp.classList.add("splash-hide");
+        setTimeout(() => { try { sp.remove(); } catch (_) {} }, 550);
+      }
+      if (document.readyState === "complete") {
+        setTimeout(hideSplashLoader, 850);
+      } else {
+        window.addEventListener("load", () => setTimeout(hideSplashLoader, 850));
+      }
+      setTimeout(hideSplashLoader, 2400);
+
+      // ---- 2. Bilingual Feature Info Popups (Sinhala + English) ----
+      const FEATURE_INFO_DATA = {
+        anon: {
+          icon: "🎭",
+          title: "Anonymous Box (NGL Box)",
+          si: "• ඔයාගේ පුද්ගලික ලින්ක් එක Copy කරලා WhatsApp / Instagram Status දාන්න.<br>• ඒකෙන් එවන රහස් ප්‍රශ්න එවපු කෙනාගේ නම කිසිම තැනක පෙන්නන්නේ නෑ.<br>• ඕනෑම ප්‍රශ්නයකට Reply කරලා එක Click එකෙන් Lumina 24h Status එකට Share කරන්න පුළුවන්!",
+          en: "• Copy your personal link and share it on WhatsApp or Instagram Status.<br>• Sender identity is never saved or shown anywhere.<br>• Reply to any secret question and tap 'Share Status' to post it as a 24h Lumina Status card!"
+        },
+        battle: {
+          icon: "⚔️",
+          title: "1v1 A/L MCQ Battle",
+          si: "• ඉහළින්ම ඔයාට කැමති භාෂාව තෝරන්න: සිංහල (Default), English හෝ தமிழ்.<br>• Chemistry, Physics, Biology, Combined Maths වලින් විෂය තෝරලා 1v1 Room එකක් හදලා Code එක යාලුවාට යවන්න (හෝ Solo 60s Sprint ගහන්න).<br>• හරි උත්තර වලට XP එකතු වෙලා Bronze → Diamond → Island Ranker badges ලැබෙනවා!",
+          en: "• Choose your question language at the top: Sinhala (default), English, or Tamil.<br>• Pick Chemistry, Physics, Biology, or Combined Maths, then create a 1v1 Room code to challenge a friend (or play Solo 60s Sprint).<br>• Earn XP on every correct answer to rank up from Bronze to Island Ranker!"
+        },
+        watch: {
+          icon: "🎬",
+          title: "Watch Together Room",
+          si: "• YouTube පාඩමක හෝ වීඩියෝවක ලින්ක් එක Paste කරලා අලුත් Room එකක් හදන්න.<br>• ලැබෙන 4-letter Room Code එක යාලුවාට යවන්න. දෙන්නාටම එකම වෙලාවේ Play / Pause / Jump කරලා යටින් Live Chat කරන්න පුළුවන්!",
+          en: "• Paste any YouTube lesson or video URL to create a synced room.<br>• Share the 4-letter Room Code with friends so everyone plays, pauses, jumps timestamps, and chats live together!"
+        },
+        library: {
+          icon: "📚",
+          title: "Silent Virtual Library",
+          si: "• දැන් A/L පාඩම් කරන අනිත් ළමයින්ගේ Live Study Desks බලන්න.<br>• ඔයාගේ විෂය සහ Task එක දාලා 25m Focus Timer එක Start කරන්න.<br>• Offline වැඩ කරන Soft Rain, Night Lo-Fi හෝ White Noise අහන්නත් පුළුවන්!",
+          en: "• See who is studying live at the virtual library desks right now.<br>• Pick your subject, type your current task, and start the 25-minute Focus Timer.<br>• Toggle offline-ready Soft Rain, Night Lo-Fi, or White Noise soundscapes!"
+        },
+        arcade: {
+          icon: "🎮",
+          title: "Lumina Arcade (Mini-Games)",
+          si: "• Tic-Tac-Toe: යාලුවා එක්ක DM එකේ Live match එකක් හෝ Smart AI එක්ක play කරන්න.<br>• Liquid 2048: ඊතල බොත්තම් ඔබලා අංක එකතු කරලා 2048 හදන්න (Best Score save වෙනවා)!",
+          en: "• Tic-Tac-Toe: Play live inside any DM chat with a friend or against Smart AI.<br>• Liquid 2048: Merge matching glass tiles using the arrow controls to reach 2048 (Best Score saved locally)!"
+        },
+        notes: {
+          icon: "💬",
+          title: "Floating 24h Notes",
+          si: "• Chat List එකට උඩින් තියෙන '+ Note' ඔබලා පැය 24ක් පේන කෙටි අදහසක් දාන්න.<br>• යාලුවන්ගේ Notes tap කරලා කෙලින්ම DM reply කරන්න පුළුවන්!",
+          en: "• Tap '+ Note' above the chat list to post a short 24-hour mood or study thought.<br>• Tap any friend's floating note to reply directly via DM!"
+        }
+      };
+
+      let activeInfoKey = "";
+      window.showLuminaFeatureInfo = function (key, isAuto = false) {
+        const d = FEATURE_INFO_DATA[key];
+        if (!d) return;
+        const doneKey = "lumina_info_seen_" + key;
+        if (isAuto) {
+          try { if (localStorage.getItem(doneKey) === "1") return; } catch (_) {}
+        }
+        activeInfoKey = key;
+        document.getElementById("infoPopupIcon").textContent = d.icon;
+        document.getElementById("infoPopupTitle").textContent = d.title;
+        document.getElementById("infoPopupSi").innerHTML = d.si;
+        document.getElementById("infoPopupEn").innerHTML = d.en;
+        document.getElementById("infoPopupDontShowChk").checked = false;
+        document.getElementById("luminaInfoPopupModal").classList.remove("hidden");
+      };
+
+      function closeInfoPopup() {
+        if (activeInfoKey && document.getElementById("infoPopupDontShowChk").checked) {
+          try { localStorage.setItem("lumina_info_seen_" + activeInfoKey, "1"); } catch (_) {}
+        }
+        document.getElementById("luminaInfoPopupModal").classList.add("hidden");
+      }
+      document.getElementById("closeInfoPopupBtn").addEventListener("click", closeInfoPopup);
+      document.getElementById("infoPopupOkBtn").addEventListener("click", closeInfoPopup);
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-feature-info]");
+        if (b) window.showLuminaFeatureInfo(b.dataset.featureInfo, false);
+      });
+
+      // Wrap feature openers to show bilingual info popup automatically on first visit
+      const _origAnon = window.openLuminaAnonBox;
+      window.openLuminaAnonBox = function (tab, targetUid) {
+        if (_origAnon) _origAnon(tab, targetUid);
+        setTimeout(() => window.showLuminaFeatureInfo("anon", true), 260);
+      };
+      const _origWatch = window.openLuminaWatchTogether;
+      window.openLuminaWatchTogether = function () {
+        if (_origWatch) _origWatch();
+        setTimeout(() => window.showLuminaFeatureInfo("watch", true), 260);
+      };
+      const _origLib = window.openLuminaStudyLibrary;
+      window.openLuminaStudyLibrary = function () {
+        if (_origLib) _origLib();
+        setTimeout(() => window.showLuminaFeatureInfo("library", true), 260);
+      };
+      const arcadeBtnEl = document.getElementById("msChatArcadeBtn");
+      if (arcadeBtnEl) arcadeBtnEl.addEventListener("click", () => setTimeout(() => window.showLuminaFeatureInfo("arcade", true), 260));
+
+      // ---- 3. UPGRADED 1v1 A/L MCQ BATTLE (SI DEFAULT / EN / TA + ORGANIZED UI) ----
+      const MCQ_BANK_3LANG = {
+        si: {
+          Chemistry: [
+            { q: "n = 3 සහ l = 2 ක්වොන්ටම් අංක දරන කාක්ෂිකය කුමක්ද?", o: ["3s", "3p", "3d", "4p"], a: 2 },
+            { q: "VSEPR සිද්ධාන්තය අනුව SF₆ අණුවේ හැඩය කුමක්ද?", o: ["චතුස්තලීය", "අෂ්ටතලීය", "ත්‍රිකෝණාකාර ද්විපිරමීඩීය", "සමචතුරස්‍ර තලීය"], a: 1 },
+            { q: "තනුක HCl සහ Na₂CO₃ ප්‍රතික්‍රියා කළ විට පිටවන වායුව කුමක්ද?", o: ["H₂", "Cl₂", "CO₂", "SO₂"], a: 2 },
+            { q: "CH₃-CH(OH)-CH₃ හි IUPAC නාමය කුමක්ද?", o: ["Propan-1-ol", "Propan-2-ol", "Propanal", "Propanone"], a: 1 },
+            { q: "25°C දී 0.01 M HCl ජලීය ද්‍රාවණයක pH අගය කීයද?", o: ["1", "2", "12", "7"], a: 1 }
+          ],
+          Physics: [
+            { q: "චුම්භක ස්‍රාවයේ SI ඒකකය කුමක්ද?", o: ["ටෙස්ලා (T)", "වෙබර් (Wb)", "හෙන්රි (H)", "ෆැරඩ් (F)"], a: 1 },
+            { q: "නිශ්චලතාවයෙන් ආරම්භ වී 2 m/s² ත්වරණයකින් ගමන් කරන වස්තුවක් තත්. 5කදී යන දුර?", o: ["10 m", "20 m", "25 m", "50 m"], a: 2 },
+            { q: "ධ්‍රැවීකරණය කළ නොහැකි තරංග වර්ගය කුමක්ද?", o: ["ආලෝක තරංග", "X-කිරණ", "රේඩියෝ තරංග", "වාතයේ ධ්වනි තරංග"], a: 3 },
+            { q: "6 Ω ප්‍රතිරෝධක දෙකක් සමාන්තරගතව සම්බන්ධ කළ විට සමක ප්‍රතිරෝධය?", o: ["12 Ω", "6 Ω", "3 Ω", "1.5 Ω"], a: 2 },
+            { q: "ක්ෂමතාවයේ (Power) මාන සූත්‍රය කුමක්ද?", o: ["ML²T⁻²", "ML²T⁻³", "MLT⁻²", "ML⁻¹T⁻²"], a: 1 }
+          ],
+          Biology: [
+            { q: "ඔක්සිකාරක පොස්පරීකරණයෙන් ATP නිපදවන ප්‍රධාන ඉන්ද්‍රියිකාව කුමක්ද?", o: ["රයිබොසෝම", "ගොල්ගි උපකරණය", "මයිටොකොන්ඩ්‍රියාව", "ලයිසොසෝම"], a: 2 },
+            { q: "අනූනන විභාජනයේ කුමන අවධියේදී වර්ණදේහ සමක තලයේ පෙළගැසේද?", o: ["පූර්ව අවධිය", "යෝග අවධිය (Metaphase)", "වියෝග අවධිය", "අන්ත අවධිය"], a: 1 },
+            { q: "මිනිස් රුධිරයේ ග්ලූකෝස් මට්ටම අඩු කරන හෝමෝනය කුමක්ද?", o: ["ග්ලූකගොන්", "ඇඩ්‍රිනලින්", "ඉන්සියුලින්", "තයිරොක්සින්"], a: 2 },
+            { q: "සෛලම (Xylem) වාහිනී ප්‍රධාන වශයෙන් පරිවහනය කරන්නේ?", o: ["සුක්‍රෝස්", "ජලය සහ ඛනිජ අයන", "ඇමයිනෝ අම්ල", "හෝමෝන පමණි"], a: 1 },
+            { q: "DNA ප්‍රතිවලිත වීම කෙසේ හැඳින්වේද?", o: ["සංරක්ෂණශීලී", "විසුරුණු", "අර්ධ සංරක්ෂණශීලී", "අසංරක්ෂණශීලී"], a: 2 }
+          ],
+          "Combined Maths": [
+            { q: "x අනුව sin(3x) හි ව්‍යුත්පන්නය කුමක්ද?", o: ["cos(3x)", "3cos(3x)", "-3cos(3x)", "3sin(3x)"], a: 1 },
+            { q: "∫₀¹ 3x² dx අනුකලයේ අගය කීයද?", o: ["1", "2", "3", "1/3"], a: 0 },
+            { q: "z = 3 + 4i නම් |z| අගය කීයද?", o: ["7", "5", "25", "√7"], a: 1 },
+            { q: "2x² - 8x + 6 = 0 සමීකරණයේ මූලයන්ගේ එකතුව කීයද?", o: ["3", "4", "-4", "8"], a: 1 },
+            { q: "'MATH' යන අකුරු 4 සැකසිය හැකි ආකාර ගණන කීයද?", o: ["12", "16", "24", "64"], a: 2 }
+          ]
+        },
+        en: {
+          Chemistry: [
+            { q: "Which orbital has n = 3 and l = 2?", o: ["3s", "3p", "3d", "4p"], a: 2 },
+            { q: "What is the geometry of SF₆ according to VSEPR theory?", o: ["Tetrahedral", "Octahedral", "Trigonal bipyramidal", "Square planar"], a: 1 },
+            { q: "Which gas is evolved when Dil. HCl reacts with Na₂CO₃?", o: ["H₂", "Cl₂", "CO₂", "SO₂"], a: 2 },
+            { q: "The IUPAC name of CH₃-CH(OH)-CH₃ is:", o: ["Propan-1-ol", "Propan-2-ol", "Propanal", "Propanone"], a: 1 },
+            { q: "What is the pH of a 0.01 M HCl aqueous solution at 25°C?", o: ["1", "2", "12", "7"], a: 1 }
+          ],
+          Physics: [
+            { q: "What is the SI unit of magnetic flux?", o: ["Tesla", "Weber", "Henry", "Farad"], a: 1 },
+            { q: "A body starts from rest with uniform acceleration 2 m/s². Distance in 5 s is:", o: ["10 m", "20 m", "25 m", "50 m"], a: 2 },
+            { q: "Which wave CANNOT be polarized?", o: ["Light waves", "X-rays", "Radio waves", "Sound waves in air"], a: 3 },
+            { q: "Two 6 Ω resistors connected in parallel have an equivalent resistance of:", o: ["12 Ω", "6 Ω", "3 Ω", "1.5 Ω"], a: 2 },
+            { q: "The dimensional formula of Power is:", o: ["ML²T⁻²", "ML²T⁻³", "MLT⁻²", "ML⁻¹T⁻²"], a: 1 }
+          ],
+          Biology: [
+            { q: "Primary site of ATP synthesis via oxidative phosphorylation:", o: ["Ribosome", "Golgi apparatus", "Mitochondrion", "Lysosome"], a: 2 },
+            { q: "Phase of mitosis where chromosomes align at the metaphase plate:", o: ["Prophase", "Metaphase", "Anaphase", "Telophase"], a: 1 },
+            { q: "Which hormone lowers blood glucose levels in humans?", o: ["Glucagon", "Adrenaline", "Insulin", "Thyroxine"], a: 2 },
+            { q: "Xylem vessels primarily transport:", o: ["Sucrose", "Water and mineral ions", "Amino acids", "Hormones only"], a: 1 },
+            { q: "DNA replication is described as:", o: ["Conservative", "Dispersive", "Semi-conservative", "Non-conservative"], a: 2 }
+          ],
+          "Combined Maths": [
+            { q: "Derivative of sin(3x) with respect to x:", o: ["cos(3x)", "3cos(3x)", "-3cos(3x)", "3sin(3x)"], a: 1 },
+            { q: "Value of ∫₀¹ 3x² dx:", o: ["1", "2", "3", "1/3"], a: 0 },
+            { q: "If z = 3 + 4i, what is |z|?", o: ["7", "5", "25", "√7"], a: 1 },
+            { q: "Sum of roots of 2x² - 8x + 6 = 0:", o: ["3", "4", "-4", "8"], a: 1 },
+            { q: "Ways to arrange the letters of 'MATH':", o: ["12", "16", "24", "64"], a: 2 }
+          ]
+        },
+        ta: {
+          Chemistry: [
+            { q: "n = 3 மற்றும் l = 2 கொண்ட ஒழுக்கு (orbital) எது?", o: ["3s", "3p", "3d", "4p"], a: 2 },
+            { q: "VSEPR கோட்பாட்டின்படி SF₆ மூலக்கூறின் வடிவம் எது?", o: ["நான்முகி", "எண்முகி (Octahedral)", "முக்கோண இருபிரமிடு", "சதுரத் தளம்"], a: 1 },
+            { q: "ஐதான HCl உடன் Na₂CO₃ தாக்கமுறும்போது வெளிவரும் வாயு?", o: ["H₂", "Cl₂", "CO₂", "SO₂"], a: 2 },
+            { q: "CH₃-CH(OH)-CH₃ இன் IUPAC பெயர்:", o: ["Propan-1-ol", "Propan-2-ol", "Propanal", "Propanone"], a: 1 },
+            { q: "25°C இல் 0.01 M HCl கரைசலின் pH பெறுமானம்?", o: ["1", "2", "12", "7"], a: 1 }
+          ],
+          Physics: [
+            { q: "காந்தப் பாயத்தின் (Magnetic flux) SI அலகு எது?", o: ["டெஸ்லா", "வெபர் (Weber)", "ஹென்றி", "பாரட்"], a: 1 },
+            { q: "ஓய்விலிருந்து 2 m/s² ஆர்முடுகலுடன் 5 s இல் செல்லும் தூரம்?", o: ["10 m", "20 m", "25 m", "50 m"], a: 2 },
+            { q: "முனைவாக்கம் (Polarization) அடையாத அலை எது?", o: ["ஒளி அலைகள்", "X-கதிர்கள்", "வானொலி அலைகள்", "வளியில் ஒலி அலைகள்"], a: 3 },
+            { q: "இரண்டு 6 Ω தடைகள் சமாந்தரமாக இணைக்கப்படும்போது சமவலுத் தடை?", o: ["12 Ω", "6 Ω", "3 Ω", "1.5 Ω"], a: 2 },
+            { q: "வலுவின் (Power) பரிமாணச் சூத்திரம் எது?", o: ["ML²T⁻²", "ML²T⁻³", "MLT⁻²", "ML⁻¹T⁻²"], a: 1 }
+          ],
+          Biology: [
+            { q: "ATP தொகுப்பின் முக்கிய புன்னங்கம் எது?", o: ["ரைபோசோம்", "கொல்கி உபகரணம்", "மைட்டோகொன்ட்ரியா", "லைசோசோம்"], a: 2 },
+            { q: "நிறமூர்த்தங்கள் நடுத்தளத்தில் ஒழுங்குபடும் இழையுருப்பிரிவு அவத்தை?", o: ["முதலவத்தை", "நடுவத்தை (Metaphase)", "மேலவத்தை", "ஈறவத்தை"], a: 1 },
+            { q: "இரத்த குளுக்கோஸ் அளவைக் குறைக்கும் ஓமோன் எது?", o: ["குளுக்ககோன்", "அட்ரினலின்", "இன்சுலின்", "தைரொக்சின்"], a: 2 },
+            { q: "காழ் (Xylem) குழாய்கள் முக்கியமாக கடத்துவது?", o: ["சுக்குரோஸ்", "நீரும் கனிப்பொருள் அயன்களும்", "அமினோ அமிலங்கள்", "ஓமோன்கள் மட்டும்"], a: 1 },
+            { q: "DNA இரட்டித்தல் எவ்வாறு அழைக்கப்படும்?", o: ["காப்பு முறை", "சிதறல் முறை", "அரைக் காப்பு முறை", "காப்பற்ற முறை"], a: 2 }
+          ],
+          "Combined Maths": [
+            { q: "x ஐப் பொறுத்து sin(3x) இன் வகையீடு (derivative):", o: ["cos(3x)", "3cos(3x)", "-3cos(3x)", "3sin(3x)"], a: 1 },
+            { q: "∫₀¹ 3x² dx இன் பெறுமானம்:", o: ["1", "2", "3", "1/3"], a: 0 },
+            { q: "z = 3 + 4i எனில் |z| இன் பெறுமானம்:", o: ["7", "5", "25", "√7"], a: 1 },
+            { q: "2x² - 8x + 6 = 0 சமன்பாட்டின் மூலங்களின் கூட்டுத்தொகை:", o: ["3", "4", "-4", "8"], a: 1 },
+            { q: "'MATH' எழுத்துக்களை ஒழுங்குபடுத்தக்கூடிய வழிகள்:", o: ["12", "16", "24", "64"], a: 2 }
+          ]
+        }
+      };
+
+      const SUB_ICONS = { Chemistry: "🧪", Physics: "⚡", Biology: "🧬", "Combined Maths": "📐" };
+      let battleLang = localStorage.getItem("lumina_battle_lang_v1") || "si"; // DEFAULT: SINHALA!
+      let bSub = "Chemistry";
+      let bRef = null;
+      let bTimer = null;
+      let bTime = 60;
+      let bIdx = 0;
+      let bScore = 0;
+
+      function stopBattleV18() {
+        if (bTimer) { clearInterval(bTimer); bTimer = null; }
+        if (bRef) { try { bRef.off(); } catch (_) {} bRef = null; }
+      }
+      function getRankObj(xp) {
+        const v = Number(xp || 0);
+        if (v >= 1000) return { label: "👑 Island Ranker", pct: 100, next: "MAX" };
+        if (v >= 500)  return { label: "💎 Diamond Scholar", pct: Math.min(100, ((v - 500) / 500) * 100), next: 1000 };
+        if (v >= 250)  return { label: "🥇 Gold Contender", pct: Math.min(100, ((v - 250) / 250) * 100), next: 500 };
+        if (v >= 100)  return { label: "🥈 Silver Learner", pct: Math.min(100, ((v - 100) / 150) * 100), next: 250 };
+        return { label: "🥉 Bronze Starter", pct: Math.min(100, (v / 100) * 100), next: 100 };
+      }
+
+      window.openLuminaMcqBattle = function () {
+        if (!currentStudent || !currentStudent.uid) {
+          showToast("Please sign in first to play 1v1 MCQ Battle!", "info");
+          if (typeof openAuthGate === "function") openAuthGate("signup");
+          return;
+        }
+        stopBattleV18();
+        document.getElementById("luminaBattleModal").classList.remove("hidden");
+        renderBattleLobbyV18();
+        setTimeout(() => window.showLuminaFeatureInfo("battle", true), 260);
+      };
+
+      const closeBV18 = document.getElementById("closeLuminaBattleBtn");
+      if (closeBV18) closeBV18.addEventListener("click", () => {
+        stopBattleV18();
+        document.getElementById("luminaBattleModal").classList.add("hidden");
+      });
+
+      function renderBattleLobbyV18() {
+        const xp = Number((currentStudent && currentStudent.battleXp) || 0);
+        const rk = getRankObj(xp);
+        const rb = document.getElementById("battleRankBanner");
+        if (rb) rb.textContent = `${rk.label} • ${xp} XP`;
+        const body = document.getElementById("luminaBattleBody");
+        const langLbls = [
+          { id: "si", label: "🇱🇰 සිංහල" },
+          { id: "en", label: "🇬🇧 English" },
+          { id: "ta", label: "🇮🇳 தமிழ்" }
+        ];
+        body.innerHTML = `
+          <div class="space-y-4">
+            <!-- Rank Progress Bar -->
+            <div class="p-3 rounded-2xl bg-slate-950/85 border border-amber-400/25 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] font-extrabold">
+                <span class="text-amber-300">${rk.label}</span>
+                <span class="text-slate-300">${xp} XP ${rk.next !== "MAX" ? `/ ${rk.next} XP` : "(MAX)"}</span>
+              </div>
+              <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all" style="width:${rk.pct}%"></div>
+              </div>
+            </div>
+
+            <!-- Step 1: Language Selector (Sinhala Default) -->
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">1. Medium / භාෂාව / மொழி</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${langLbls.map((l) => `
+                  <button type="button" data-blang="${l.id}" class="py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${battleLang === l.id ? "bg-emerald-500 text-slate-950 border-emerald-300 shadow" : "bg-white/5 text-slate-200 border-white/10 hover:bg-white/10"}">${l.label}</button>
+                `).join("")}
+              </div>
+            </div>
+
+            <!-- Step 2: Organized Subject Cards -->
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">2. Subject / විෂය</div>
+              <div class="grid grid-cols-2 gap-2">
+                ${Object.keys(MCQ_BANK_3LANG[battleLang]).map((sub) => `
+                  <button type="button" data-bsub="${escapeHtml(sub)}" class="p-3 rounded-2xl text-left border transition cursor-pointer flex items-center gap-2.5 ${bSub === sub ? "bg-amber-500/25 border-amber-400 text-white shadow-lg" : "bg-white/5 border-white/10 text-slate-200 hover:bg-white/10"}">
+                    <span class="w-9 h-9 rounded-xl bg-black/30 flex items-center justify-center text-lg shrink-0">${SUB_ICONS[sub] || "📘"}</span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-extrabold truncate">${escapeHtml(sub)}</div>
+                      <div class="text-[10px] text-slate-300">5 MCQs • 60s</div>
+                    </div>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            <!-- Step 3: Match Mode -->
+            <div class="space-y-2">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">3. Battle Mode</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="bCreate1v1Btn" type="button" class="p-3 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-slate-950 text-left cursor-pointer shadow-lg">
+                  <div class="text-xs font-black">⚔️ Create 1v1 Room</div>
+                  <div class="text-[10px] font-bold opacity-80">Challenge a friend live</div>
+                </button>
+                <button id="bSoloSprintBtn" type="button" class="p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-left cursor-pointer">
+                  <div class="text-xs font-black">⚡ Solo 60s Sprint</div>
+                  <div class="text-[10px] text-slate-300">Practice &amp; earn XP</div>
+                </button>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-950/85 border border-white/10 flex gap-2">
+                <input id="bJoinCodeIn" type="text" maxlength="6" placeholder="Friend's Room Code (e.g. A7K2)" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs font-mono uppercase text-white" />
+                <button id="bJoinBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black cursor-pointer">Join</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        body.querySelectorAll("[data-blang]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            battleLang = btn.dataset.blang;
+            localStorage.setItem("lumina_battle_lang_v1", battleLang);
+            renderBattleLobbyV18();
+          });
+        });
+        body.querySelectorAll("[data-bsub]").forEach((btn) => {
+          btn.addEventListener("click", () => { bSub = btn.dataset.bsub; renderBattleLobbyV18(); });
+        });
+        document.getElementById("bSoloSprintBtn").addEventListener("click", () => startBattleLoopV18(null, bSub, battleLang));
+        document.getElementById("bCreate1v1Btn").addEventListener("click", async () => {
+          if (!fbDb) return showToast("Firebase required for 1v1.", "error");
+          const code = Math.random().toString(36).substring(2, 6).toUpperCase();
+          await fbDb.ref("mcqBattles/" + code).set({
+            subject: bSub, lang: battleLang, status: "waiting", createdAt: Date.now(),
+            p1: { uid: currentStudent.uid, name: currentStudent.name || "Player 1", score: 0, done: false },
+            p2: null
+          });
+          joinLiveBattleV18(code, "p1");
+        });
+        document.getElementById("bJoinBtn").addEventListener("click", async () => {
+          if (!fbDb) return showToast("Firebase required for 1v1.", "error");
+          const code = document.getElementById("bJoinCodeIn").value.trim().toUpperCase();
+          if (!code) return showToast("Enter a 4-char battle code.", "info");
+          const snap = await fbDb.ref("mcqBattles/" + code).once("value");
+          const d = snap.val();
+          if (!d) return showToast("Battle room not found!", "error");
+          await fbDb.ref("mcqBattles/" + code).update({
+            status: "playing",
+            p2: { uid: currentStudent.uid, name: currentStudent.name || "Player 2", score: 0, done: false }
+          });
+          joinLiveBattleV18(code, "p2");
+        });
+      }
+
+      function joinLiveBattleV18(code, role) {
+        stopBattleV18();
+        bRef = fbDb.ref("mcqBattles/" + code);
+        let started = false;
+        bRef.on("value", (snap) => {
+          const d = snap.val();
+          if (!d) return;
+          if (d.status === "waiting") {
+            document.getElementById("luminaBattleBody").innerHTML = `
+              <div class="text-center py-6 space-y-4">
+                <div class="text-xs font-bold text-slate-300">${escapeHtml(d.subject)} • ${String(d.lang || "si").toUpperCase()} Medium</div>
+                <div class="text-4xl font-black font-mono tracking-widest text-amber-300">${escapeHtml(code)}</div>
+                <div class="text-xs text-slate-400 animate-pulse">Waiting for opponent to join...</div>
+                <div class="flex justify-center gap-2">
+                  <button id="bCopyCodeBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold cursor-pointer">📋 Copy Code</button>
+                  <button id="bPlaySoloNowBtn" type="button" class="px-4 py-2 rounded-xl bg-white/10 text-white text-xs font-bold cursor-pointer">Start Solo</button>
+                </div>
+              </div>
+            `;
+            document.getElementById("bCopyCodeBtn").addEventListener("click", () => {
+              navigator.clipboard?.writeText(`Join my Lumina 1v1 ${d.subject} Battle! Code: ${code}`).catch(() => {});
+              showToast("Battle code copied! ⚔️", "success");
+            });
+            document.getElementById("bPlaySoloNowBtn").addEventListener("click", () => { stopBattleV18(); startBattleLoopV18(null, d.subject, d.lang || battleLang); });
+          } else if (d.status === "playing") {
+            if (!started) {
+              started = true;
+              startBattleLoopV18({ code, role }, d.subject, d.lang || battleLang);
+            }
+            const sb = document.getElementById("bLiveScoreBar");
+            if (sb) {
+              const p1 = d.p1 || { name: "P1", score: 0 };
+              const p2 = d.p2 || { name: "P2", score: 0 };
+              sb.innerHTML = `
+                <div class="grid grid-cols-2 gap-2 text-xs font-extrabold">
+                  <div class="p-2 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 flex justify-between"><span class="truncate">${escapeHtml(p1.name)}</span><span>${p1.score}/5</span></div>
+                  <div class="p-2 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-200 flex justify-between"><span class="truncate">${escapeHtml(p2.name)}</span><span>${p2.score}/5</span></div>
+                </div>`;
+            }
+          }
+        });
+      }
+
+      function startBattleLoopV18(roomMeta, subject, lang) {
+        const qs = (MCQ_BANK_3LANG[lang] && MCQ_BANK_3LANG[lang][subject]) || MCQ_BANK_3LANG.si.Chemistry;
+        bIdx = 0; bScore = 0; bTime = 60;
+        if (bTimer) clearInterval(bTimer);
+
+        function drawQ() {
+          const body = document.getElementById("luminaBattleBody");
+          if (bIdx >= qs.length || bTime <= 0) {
+            if (bTimer) { clearInterval(bTimer); bTimer = null; }
+            const earned = bScore * 20 + (bScore === qs.length ? 30 : 0);
+            const newXp = Number(currentStudent.battleXp || 0) + earned;
+            currentStudent.battleXp = newXp;
+            saveStoredStudent(currentStudent);
+            if (fbDb) {
+              fbDb.ref("users/" + currentStudent.uid + "/battleXp").set(newXp).catch(() => {});
+              if (roomMeta) fbDb.ref(`mcqBattles/${roomMeta.code}/${roomMeta.role}/done`).set(true).catch(() => {});
+            }
+            const rk = getRankObj(newXp);
+            body.innerHTML = `
+              <div class="text-center py-5 space-y-3">
+                <div class="text-5xl">${bScore >= 4 ? "🏆" : "⚡"}</div>
+                <h4 class="text-xl font-black text-white">Battle Complete!</h4>
+                <div class="text-sm font-bold text-emerald-300">Score: ${bScore} / ${qs.length} (+${earned} XP)</div>
+                <div class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-extrabold">${rk.label} • ${newXp} XP</div>
+                <div id="bLiveScoreBar" class="pt-1"></div>
+                <button id="bAgainBtn" type="button" class="mt-2 px-6 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black cursor-pointer">Play Again ⚔️</button>
+              </div>`;
+            document.getElementById("bAgainBtn").addEventListener("click", renderBattleLobbyV18);
+            return;
+          }
+          const q = qs[bIdx];
+          body.innerHTML = `
+            <div class="flex items-center justify-between text-xs font-extrabold">
+              <span class="text-amber-300">${SUB_ICONS[subject] || ""} ${escapeHtml(subject)} • ${lang.toUpperCase()}</span>
+              <span id="bTimerTxt" class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 font-mono">⏱ ${bTime}s</span>
+            </div>
+            <div class="flex gap-1.5">
+              ${qs.map((_, i) => `<div class="h-1.5 flex-1 rounded-full ${i < bIdx ? "bg-emerald-400" : i === bIdx ? "bg-amber-400 animate-pulse" : "bg-white/10"}"></div>`).join("")}
+            </div>
+            <div id="bLiveScoreBar"></div>
+            <div class="p-4 rounded-2xl bg-slate-950/90 border border-white/15 text-sm font-bold text-white leading-relaxed">${escapeHtml(q.q)}</div>
+            <div class="space-y-2">
+              ${q.o.map((opt, idx) => `
+                <button type="button" data-bans="${idx}" class="w-full text-left px-4 py-3 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-bold text-slate-100 transition cursor-pointer">
+                  <span class="inline-block w-5 font-black text-amber-300">${idx + 1}.</span> ${escapeHtml(opt)}
+                </button>`).join("")}
+            </div>`;
+          body.querySelectorAll("[data-bans]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const pick = Number(btn.dataset.bans);
+              if (pick === q.a) {
+                bScore++; showToast("Correct! +20 XP ⚡", "success");
+                if (roomMeta && fbDb) fbDb.ref(`mcqBattles/${roomMeta.code}/${roomMeta.role}/score`).set(bScore).catch(() => {});
+              } else {
+                showToast(`Wrong! Correct: ${q.o[q.a]}`, "error");
+              }
+              bIdx++; drawQ();
+            });
+          });
+        }
+        drawQ();
+        bTimer = setInterval(() => {
+          bTime--;
+          const t = document.getElementById("bTimerTxt");
+          if (t) t.textContent = `⏱ ${bTime}s`;
+          if (bTime <= 0) drawQ();
+        }, 1000);
+      }
+
+      // ---- 4. CHAT TOOLS SUITE: SEARCH/MEDIA, POLLS, STARRED, DISAPPEARING, LOCK, ARCHIVE ----
+      const ARCHIVE_KEY = "lumina_archived_chats_v1";
+      const LOCKED_KEY = "lumina_locked_chats_v1";
+      const LOCK_PIN_KEY = "lumina_chat_lock_pin_v1";
+      const DISAPP_KEY = "lumina_disappear_timers_v1";
+      function getJsonStore(k) { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (_) { return {}; } }
+      function setJsonStore(k, v) { try { localStorage.setItem(k, JSON.stringify(v || {})); } catch (_) {} }
+
+      function updateVaultCounts() {
+        const aCnt = Object.values(getJsonStore(ARCHIVE_KEY)).filter(Boolean).length;
+        const lCnt = Object.values(getJsonStore(LOCKED_KEY)).filter(Boolean).length;
+        const aEl = document.getElementById("msArchivedCountBadge");
+        const lEl = document.getElementById("msLockedCountBadge");
+        if (aEl) aEl.textContent = String(aCnt);
+        if (lEl) lEl.textContent = String(lCnt);
+      }
+      setInterval(updateVaultCounts, 2500);
+
+      let activeCtTab = "search";
+      function openChatTools(tab = "search") {
+        activeCtTab = tab;
+        document.getElementById("luminaChatToolsModal").classList.remove("hidden");
+        updateCtTabsUI();
+        renderChatToolsBody();
+      }
+      function updateCtTabsUI() {
+        document.querySelectorAll("[data-ct-tab]").forEach((b) => {
+          const on = b.dataset.ctTab === activeCtTab;
+          b.className = `ct-tab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0 cursor-pointer ${on ? "bg-emerald-500 text-slate-950" : "bg-white/10 text-slate-200"}`;
+        });
+      }
+      document.querySelectorAll("[data-ct-tab]").forEach((b) => b.addEventListener("click", () => {
+        activeCtTab = b.dataset.ctTab; updateCtTabsUI(); renderChatToolsBody();
+      }));
+      document.getElementById("closeChatToolsBtn").addEventListener("click", () => document.getElementById("luminaChatToolsModal").classList.add("hidden"));
+      const toolsBtn = document.getElementById("msChatToolsBtn");
+      if (toolsBtn) toolsBtn.addEventListener("click", () => openChatTools("search"));
+      const archBtn = document.getElementById("msOpenArchivedBtn");
+      if (archBtn) archBtn.addEventListener("click", () => openChatTools("archived"));
+      const lockBtn = document.getElementById("msOpenLockedBtn");
+      if (lockBtn) lockBtn.addEventListener("click", () => openChatTools("locked"));
+      const starBtn = document.getElementById("msOpenStarredBtn");
+      if (starBtn) starBtn.addEventListener("click", () => openChatTools("starred"));
+
+      function renderChatToolsBody() {
+        const body = document.getElementById("luminaChatToolsBody");
+        if (!body) return;
+        const msgs = Array.isArray(activeMessagesList) ? activeMessagesList : [];
+
+        if (activeCtTab === "search") {
+          const mediaItems = msgs.filter((m) => m && m.file && !m.deletedForAll && !m.file.isSticker);
+          const linkItems = msgs.filter((m) => m && typeof m.text === "string" && /https?:\/\//i.test(m.text));
+          body.innerHTML = `
+            <div class="space-y-3">
+              <input id="ctSearchIn" type="text" placeholder="Search messages in this chat..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-xs text-white" />
+              <div id="ctSearchResults" class="space-y-1.5 max-h-40 overflow-y-auto ms-chat-scroll text-xs"></div>
+              <div class="pt-2 border-t border-white/10">
+                <div class="text-xs font-extrabold text-emerald-300 mb-2">🖼️ Media &amp; Docs Gallery (${mediaItems.length})</div>
+                ${mediaItems.length === 0 ? `<div class="text-xs text-slate-400">No media or documents in this chat yet.</div>` : `
+                  <div class="grid grid-cols-3 gap-2">
+                    ${mediaItems.slice(-12).reverse().map((m) => `
+                      <div class="p-2 rounded-xl bg-slate-950 border border-white/10 text-[10px] font-bold text-slate-200 truncate">
+                        ${m.file.mimeType && m.file.mimeType.startsWith("image") ? "🖼️" : m.file.mimeType && m.file.mimeType.startsWith("video") ? "🎥" : "📄"} ${escapeHtml(m.file.fileName || "File")}
+                      </div>`).join("")}
+                  </div>`}
+              </div>
+              <div class="pt-2 border-t border-white/10">
+                <div class="text-xs font-extrabold text-sky-300 mb-1.5">🔗 Links Shared (${linkItems.length})</div>
+                ${linkItems.length === 0 ? `<div class="text-xs text-slate-400">No links shared yet.</div>` : linkItems.slice(-8).reverse().map((m) => `<div class="text-[11px] text-sky-300 truncate">${escapeHtml(m.text)}</div>`).join("")}
+              </div>
+            </div>`;
+          document.getElementById("ctSearchIn").addEventListener("input", (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            const resEl = document.getElementById("ctSearchResults");
+            if (!q) { resEl.innerHTML = ""; return; }
+            const hits = msgs.filter((m) => m && !m.deletedForAll && String(m.text || "").toLowerCase().includes(q));
+            resEl.innerHTML = hits.length === 0 ? `<div class="text-slate-400">No matching messages.</div>` : hits.slice(-15).reverse().map((m) => `<div class="p-2 rounded-xl bg-slate-950 border border-white/10"><span class="font-bold text-emerald-300">${escapeHtml(m.senderName || "User")}:</span> ${escapeHtml(m.text || "")}</div>`).join("");
+          });
+        } else if (activeCtTab === "polls") {
+          const cid = activeChatId || COMMUNITY_GROUP_ID;
+          body.innerHTML = `
+            <div class="space-y-3">
+              <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2">
+                <div class="text-xs font-extrabold text-emerald-300">📊 Create a Group / Channel Poll</div>
+                <input id="pollQIn" type="text" placeholder="Ask a question..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white" />
+                <input id="pollOpt1" type="text" placeholder="Option 1" class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white" />
+                <input id="pollOpt2" type="text" placeholder="Option 2" class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white" />
+                <input id="pollOpt3" type="text" placeholder="Option 3 (optional)" class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white" />
+                <button id="createPollBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black cursor-pointer">Launch Poll 📊</button>
+              </div>
+              <div id="activePollsList" class="space-y-2 text-xs">Loading polls...</div>
+            </div>`;
+          document.getElementById("createPollBtn").addEventListener("click", async () => {
+            if (!fbDb || !currentStudent) return showToast("Sign in & connect Firebase first.", "error");
+            const q = document.getElementById("pollQIn").value.trim();
+            const opts = [document.getElementById("pollOpt1").value.trim(), document.getElementById("pollOpt2").value.trim(), document.getElementById("pollOpt3").value.trim()].filter(Boolean);
+            if (!q || opts.length < 2) return showToast("Enter a question and at least 2 options.", "info");
+            await fbDb.ref("polls/" + cid).push({
+              question: q,
+              options: opts.map((t) => ({ text: t, votes: {} })),
+              creator: currentStudent.name || "Student",
+              ts: Date.now()
+            });
+            showToast("Poll created! 📊", "success");
+            renderChatToolsBody();
+          });
+          if (fbDb) {
+            fbDb.ref("polls/" + cid).once("value", (snap) => {
+              const pList = document.getElementById("activePollsList");
+              if (!pList) return;
+              const obj = snap.val() || {};
+              const arr = Object.entries(obj).map(([id, p]) => ({ id, ...p })).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+              if (arr.length === 0) { pList.innerHTML = `<div class="text-slate-400">No polls in this chat yet.</div>`; return; }
+              pList.innerHTML = arr.map((p) => {
+                const opts = p.options || [];
+                const total = opts.reduce((s, o) => s + Object.keys(o.votes || {}).length, 0);
+                return `<div class="p-3 rounded-2xl bg-slate-950 border border-white/10 space-y-2">
+                  <div class="font-extrabold text-white">${escapeHtml(p.question)}</div>
+                  ${opts.map((o, oi) => {
+                    const cnt = Object.keys(o.votes || {}).length;
+                    const pct = total ? Math.round((cnt / total) * 100) : 0;
+                    return `<button type="button" data-vote-poll="${escapeHtml(p.id)}" data-vote-opt="${oi}" class="w-full text-left relative overflow-hidden px-3 py-2 rounded-xl bg-white/5 border border-white/10 cursor-pointer">
+                      <div class="absolute inset-y-0 left-0 bg-emerald-500/25" style="width:${pct}%"></div>
+                      <div class="relative flex justify-between font-bold"><span>${escapeHtml(o.text)}</span><span class="text-emerald-300">${pct}% (${cnt})</span></div>
+                    </button>`;
+                  }).join("")}
+                  <div class="text-[10px] text-slate-400">By ${escapeHtml(p.creator || "Student")} • ${total} vote(s)</div>
+                </div>`;
+              }).join("");
+              pList.querySelectorAll("[data-vote-poll]").forEach((btn) => {
+                btn.addEventListener("click", async () => {
+                  const pid = btn.dataset.votePoll; const oi = Number(btn.dataset.voteOpt);
+                  await fbDb.ref(`polls/${cid}/${pid}/options/${oi}/votes/${currentStudent.uid}`).set(true);
+                  renderChatToolsBody();
+                });
+              });
+            });
+          }
+        } else if (activeCtTab === "starred") {
+          const starMap = (typeof getStarredMsgsMap === "function") ? getStarredMsgsMap() : {};
+          const items = Object.entries(starMap).filter(([, v]) => Boolean(v));
+          body.innerHTML = items.length === 0
+            ? `<div class="text-center py-8 text-xs text-slate-400">No starred messages yet. Long-press any message → Star! ⭐</div>`
+            : `<div class="space-y-2">${items.map(([id, v]) => `
+                <div class="p-3 rounded-2xl bg-slate-950 border border-amber-400/25 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0"><div class="text-amber-300 font-bold text-[10px]">⭐ Starred Message</div><div class="text-white truncate">${escapeHtml(typeof v === "object" && v.text ? v.text : id)}</div></div>
+                  <button type="button" data-unstar-id="${escapeHtml(id)}" class="px-2.5 py-1 rounded-lg bg-white/10 text-[10px] font-bold cursor-pointer">Remove</button>
+                </div>`).join("")}</div>`;
+          body.querySelectorAll("[data-unstar-id]").forEach((b) => b.addEventListener("click", () => {
+            delete starMap[b.dataset.unstarId];
+            if (typeof setStarredMsgsMap === "function") setStarredMsgsMap(starMap);
+            renderChatToolsBody();
+          }));
+        } else if (activeCtTab === "privacy") {
+          const cid = activeChatId || COMMUNITY_GROUP_ID;
+          const disMap = getJsonStore(DISAPP_KEY);
+          const curTimer = disMap[cid] || "off";
+          const archMap = getJsonStore(ARCHIVE_KEY);
+          const lockMap = getJsonStore(LOCKED_KEY);
+          const isArch = Boolean(archMap[cid]);
+          const isLocked = Boolean(lockMap[cid]);
+          body.innerHTML = `
+            <div class="space-y-3 text-xs">
+              <div class="p-3.5 rounded-2xl bg-slate-950 border border-white/10 space-y-2">
+                <div class="font-extrabold text-emerald-300">⏱️ Disappearing Messages (This Chat)</div>
+                <select id="ctDisappearSel" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-white">
+                  <option value="off" ${curTimer === "off" ? "selected" : ""}>Off</option>
+                  <option value="24h" ${curTimer === "24h" ? "selected" : ""}>24 Hours</option>
+                  <option value="7d" ${curTimer === "7d" ? "selected" : ""}>7 Days</option>
+                  <option value="90d" ${curTimer === "90d" ? "selected" : ""}>90 Days</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="ctToggleArchiveBtn" type="button" class="py-3 rounded-2xl bg-white/10 hover:bg-white/15 font-extrabold cursor-pointer">${isArch ? "📤 Unarchive Chat" : "📦 Archive Chat"}</button>
+                <button id="ctToggleLockBtn" type="button" class="py-3 rounded-2xl bg-fuchsia-500/20 hover:bg-fuchsia-500/30 border border-fuchsia-400/35 text-fuchsia-200 font-extrabold cursor-pointer">${isLocked ? "🔓 Unlock Chat" : "🔒 Lock Chat (PIN)"}</button>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-950 border border-white/10 space-y-2">
+                <div class="font-extrabold text-slate-200">🔑 Chat Lock 4-Digit PIN</div>
+                <div class="flex gap-2">
+                  <input id="ctPinIn" type="password" maxlength="4" placeholder="1234" value="${escapeHtml(localStorage.getItem(LOCK_PIN_KEY) || "")}" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-white font-mono" />
+                  <button id="ctSavePinBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black cursor-pointer">Save PIN</button>
+                </div>
+              </div>
+            </div>`;
+          document.getElementById("ctDisappearSel").addEventListener("change", (e) => {
+            disMap[cid] = e.target.value; setJsonStore(DISAPP_KEY, disMap);
+            showToast(`Disappearing timer set to ${e.target.value}`, "success");
+          });
+          document.getElementById("ctToggleArchiveBtn").addEventListener("click", () => {
+            if (isArch) delete archMap[cid]; else archMap[cid] = { name: document.getElementById("msChatPeerName").textContent || cid, ts: Date.now() };
+            setJsonStore(ARCHIVE_KEY, archMap); updateVaultCounts();
+            showToast(isArch ? "Chat unarchived!" : "Chat archived! 📦", "success");
+            renderChatToolsBody();
+          });
+          document.getElementById("ctToggleLockBtn").addEventListener("click", () => {
+            if (!localStorage.getItem(LOCK_PIN_KEY)) { showToast("Set a 4-digit PIN below first!", "info"); return; }
+            if (isLocked) delete lockMap[cid]; else lockMap[cid] = { name: document.getElementById("msChatPeerName").textContent || cid, ts: Date.now() };
+            setJsonStore(LOCKED_KEY, lockMap); updateVaultCounts();
+            showToast(isLocked ? "Chat unlocked!" : "Chat locked with PIN! 🔒", "success");
+            renderChatToolsBody();
+          });
+          document.getElementById("ctSavePinBtn").addEventListener("click", () => {
+            const p = document.getElementById("ctPinIn").value.trim();
+            if (!/^\d{4}$/.test(p)) return showToast("Enter exactly 4 digits!", "error");
+            localStorage.setItem(LOCK_PIN_KEY, p);
+            showToast("Chat Lock PIN saved! 🔑", "success");
+          });
+        } else if (activeCtTab === "archived") {
+          const arch = getJsonStore(ARCHIVE_KEY);
+          const entries = Object.entries(arch);
+          body.innerHTML = entries.length === 0
+            ? `<div class="text-center py-8 text-xs text-slate-400">No archived chats yet. Open any chat → 🧰 → Lock &amp; Timer → Archive Chat.</div>`
+            : `<div class="space-y-2">${entries.map(([id, v]) => `
+                <div class="p-3 rounded-2xl bg-slate-950 border border-white/10 flex items-center justify-between text-xs">
+                  <span class="font-bold text-white">📦 ${escapeHtml((v && v.name) || id)}</span>
+                  <button type="button" data-unarch-id="${escapeHtml(id)}" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold cursor-pointer">Unarchive</button>
+                </div>`).join("")}</div>`;
+          body.querySelectorAll("[data-unarch-id]").forEach((b) => b.addEventListener("click", () => {
+            delete arch[b.dataset.unarchId]; setJsonStore(ARCHIVE_KEY, arch); updateVaultCounts(); renderChatToolsBody();
+          }));
+        } else if (activeCtTab === "locked") {
+          const savedPin = localStorage.getItem(LOCK_PIN_KEY) || "";
+          const locked = getJsonStore(LOCKED_KEY);
+          const entries = Object.entries(locked);
+          if (entries.length === 0) {
+            body.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No locked chats yet. Open any chat → 🧰 → Lock &amp; Timer → Lock Chat (PIN).</div>`;
+            return;
+          }
+          body.innerHTML = `
+            <div class="space-y-3 text-xs">
+              <div class="flex gap-2">
+                <input id="unlockVaultPinIn" type="password" maxlength="4" placeholder="Enter 4-digit PIN to view" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white font-mono" />
+                <button id="unlockVaultBtn" type="button" class="px-4 py-2 rounded-xl bg-fuchsia-500 text-slate-950 font-black cursor-pointer">Unlock</button>
+              </div>
+              <div id="lockedVaultList" class="text-slate-400">🔒 Locked chats hidden. Enter PIN above.</div>
+            </div>`;
+          document.getElementById("unlockVaultBtn").addEventListener("click", () => {
+            if (document.getElementById("unlockVaultPinIn").value.trim() !== savedPin) {
+              return showToast("Incorrect PIN!", "error");
+            }
+            document.getElementById("lockedVaultList").innerHTML = entries.map(([id, v]) => `
+              <div class="p-3 rounded-2xl bg-slate-950 border border-fuchsia-400/30 flex items-center justify-between">
+                <span class="font-bold text-white">🔒 ${escapeHtml((v && v.name) || id)}</span>
+                <button type="button" data-unlock-id="${escapeHtml(id)}" class="px-3 py-1 rounded-lg bg-white/10 text-white font-bold cursor-pointer">Unlock</button>
+              </div>`).join("");
+            body.querySelectorAll("[data-unlock-id]").forEach((b) => b.addEventListener("click", () => {
+              delete locked[b.dataset.unlockId]; setJsonStore(LOCKED_KEY, locked); updateVaultCounts(); renderChatToolsBody();
+            }));
+          });
+        }
+      }
+      updateVaultCounts();
     })();
 
         loadLocalData();
